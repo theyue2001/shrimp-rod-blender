@@ -8,3 +8,6 @@ reference/image4_factory_drawing_123mm.jpg
 
 # Local build output (see README quick start)
 build/
+
+# Python bytecode
+__pycache__/
