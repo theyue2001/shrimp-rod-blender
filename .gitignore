@@ -1,0 +1,7 @@
+# Blender auto-backups
+*.blend1
+*.blend2
+
+# Third-party material kept local only (client chat, factory drawing)
+reference/image2_client_conversation.png
+reference/image4_factory_drawing_123mm.jpg
