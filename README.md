@@ -153,5 +153,5 @@ shrimp-rod-blender/
 ## 維護者資訊
 
 - **專案**：蝦竿握把外觀開發（花紋鏤空款、NAGA 鱗片款）
-- **Owner**：待確認
+- **Owner**：[@theyue2001](https://github.com/theyue2001)
 - **主要平台**：Blender 5.2 LTS（Windows）
