@@ -5,3 +5,6 @@
 # Third-party material kept local only (client chat, factory drawing)
 reference/image2_client_conversation.png
 reference/image4_factory_drawing_123mm.jpg
+
+# Local build output (see README quick start)
+build/

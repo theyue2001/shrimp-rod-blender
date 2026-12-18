@@ -1,172 +1,157 @@
-# Premium shrimp rod – parametric Blender reconstruction (蝦竿參數化模型)
+# shrimp-rod-blender
 
-**中文摘要**：本資料夾包含可重新產生的 Blender 5.2 蝦竿模型（`shrimp_rod_generator.py`）、
-四個 .blend 檔（master、4／3 交錯、4 朵／排、3 朵／排）、產品渲染圖與幾何驗證報告。
-**定案排列 = Variant C（4／3 交錯列）**：產生器預設即為此排列，master 檔中只有 C 可見，A／B 已建好但隱藏
-（Outliner 裡把 `SR_Rod_4flowers_A` / `SR_Rod_3flowers_B` 集合的眼睛與相機圖示打開即可顯示）。
-花紋為真實貫穿孔（Boolean 切穿 1.5 mm 壁厚），花形固定不變，只有每排花數與間距改變；
-把 `FLOWERS_PER_ROW` 由 4 改成 3 再執行腳本即可自動重建整個花紋。
+用 Blender Python 腳本產生的蝦竿參數化模型，包含兩款鏤空握把設計，附產品渲染圖、幾何驗證報告與 A3 工程圖。
 
-Reference inputs are copied to `reference/`:
-`image1_reference_render.png` (full rod, the visual authority), `image2_client_conversation.png`
-(client: "7.6 cm with 6–7 flowers in a longitudinal row is too dense → reduce by about half") and
-`image3_physical_tube_caliper.jpg` (the physical decorative tube in a caliper: it is **barrel shaped**, not a straight
-cylinder – silhouette width at the ends ≈ 0.90 × the width at mid-length; the tube measures ≈ 76 mm end to end).
+<p align="center">
+  <img src="renders/three_quarter_view.png" width="49%" alt="花紋鏤空款握把">
+  <img src="NAGA/renders/naga_colourways.png" width="49%" alt="NAGA 鱗片鏤空款握把，兩種配色">
+</p>
 
-**弧度（桶狀外廓）**：依照實體照片，裝飾管中段 OD 18 mm、兩端約 16.2 mm，外廓為圓弧（弧半徑約 1125 mm），
-壁厚全程維持 1.5 mm；參數 `HANDLE_BARREL_END_DIAMETER` 控制兩端直徑（設成 18 即回到直圓柱）。
+## 專案簡介
 
----
+這是蝦竿握把的外觀開發專案。流程是依參考圖或設計概念圖重建 3D 模型，再用參數調整花紋密度、鏤空結構與尺寸。產出的渲染圖給需求方確認外觀，A3 工程圖給工廠打樣時參考。
 
-## 1. MCP connection status
+目前有兩款設計。
 
-| Item | Status |
-|---|---|
-| uv / uvx | 0.13.7, installed with the official installer to `C:\Users\YueLiao\.local\bin` |
-| MCP server registered in Claude Code | `claude mcp add --scope user blender -- C:\Users\YueLiao\.local\bin\uvx.exe mcp-for-blender` → `claude mcp get blender` reports **Connected** |
-| Package name | `blender-mcp` on PyPI is now a compatibility wrapper around `mcp-for-blender`; the config uses the current name |
-| Blender add-on | `uvx mcp-for-blender install-addon` → `%APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\blender_mcp.py`, enabled and saved in user preferences; it auto-starts its socket server on `localhost:9876` when Blender opens |
-| Verified tool calls | `get_scene_info`, `execute_blender_code` (test cube created, confirmed, removed), scene inspection and every render below were executed through the MCP server → add-on → Blender 5.2.1 |
-| Caveat | The Claude Code session that did the setup could not refresh its own tool list after `claude mcp add`; the calls were made through a protocol-level stdio client talking to the same `mcp-for-blender` server. **Restart Claude Code** and the `mcp__blender__*` tools appear in-session. |
+### 花紋鏤空款（定案：4／3 交錯排列）
 
-To use it later: start Blender (add-on auto-starts the server; otherwise N panel → *MCP for Blender* → *Connect to Claude*), then run `claude mcp list` to see `blender … ✔ Connected`.
+祖母綠陽極金屬握把，裝飾管上有貫穿的六瓣花孔，從孔可以看到內層的金色襯管。
 
-## 2. Environment
+需求方回饋原圖太密：7.6 cm 內每一直排有 6–7 朵花，要求減半。最後定案為 4 朵與 3 朵交錯排列，共 21 朵。
 
-- Blender **5.2.1 LTS** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`), Cycles on the RTX 5070 Ti (OptiX).
-- Scene units: metric, **1 Blender unit = 1 mm** (`scale_length = 0.001`, display in millimetres).
-- Rod axis = +X, tip at x = 0, butt at x ≈ 410.8 mm. Camera side = −Y, up = +Z.
+<p align="center">
+  <img src="renders/floral_closeup.png" width="49%" alt="花紋特寫">
+  <img src="renders/floral_comparison.png" width="49%" alt="三種排列比較：A 每排 4 朵、C 4／3 交錯、B 每排 3 朵">
+</p>
 
-## 3. Files
+<p align="center">
+  <img src="renders/full_side_view.png" width="98%" alt="花紋款全竿側視">
+</p>
 
-| File | Content |
-|---|---|
-| `shrimp_rod_generator.py` | The parametric generator (all geometry, materials, studio, validation, rendering) |
-| `shrimp_rod_master.blend` | **Primary file.** Variant C (4 / 3 alternating) visible at z = 0; variants A (z = +28 mm) and B (z = −28 mm) are built, validated and then hidden (collection eye + camera icons off) |
-| `shrimp_rod_variant_4-3alternating.blend` | Variant C only – rows alternate 4 and 3 flowers (`ROW_LAYOUT = "alternate"`, the default), 21 flowers |
-| `shrimp_rod_variant_4flowers.blend` | Variant A only – 4 flowers per longitudinal row |
-| `shrimp_rod_variant_3flowers.blend` | Variant B only – 3 flowers per longitudinal row |
-| `renders/full_side_view.png` | 1920×900 side view of the whole rod (variant C) |
-| `renders/three_quarter_view.png` | handle hero view (variant C) |
-| `renders/floral_closeup.png` | close-up of the decorative handle (variant C) |
-| `renders/floral_ortho_view.png` | orthographic side view of the floral zone (variant C, 100 mm frame width) |
-| `renders/four_three_alternating_variant.png`, `renders/floral_closeup_4-3alternating.png` | Variant C in the orthographic / close-up cameras (same as above, kept under the variant name) |
-| `renders/four_flower_variant.png` / `three_flower_variant.png` | identical orthographic camera, lighting, materials and scale for both variants |
-| `renders/floral_comparison.png` | A (4 / row), C (4 / 3 alternating) and B (3 / row) in one frame (rendered before A/B were hidden; the master's comparison camera now shows C alone unless A/B are unhidden) |
-| `validation/VALIDATION.md`, `validation/*.json` | geometry checks (see §7) |
+123 mm 握把的 A3 工程圖（主視圖、轉 90° 視圖、剖面 B–B、立體圖）：
 
-Every object lives in collections named `SR_*` (`SR_Rod_4flowers_A_Handle`, `…_Shaft`, `…_Transition`, `…_Cutters`, `SR_Studio`).
-The perforated part is `…_DecorativeTube`; its modifier stack stays live and editable:
-**Floral_Cutout** (Boolean, Exact, difference with the hidden `…_FloralCutters` object) → **Cutout_Bevel** → **Cutout_Weld** → **Smooth_by_Angle** (geometry nodes).
+<p align="center">
+  <img src="drawing_A3/蝦竿握把_123mm_A3_preview.png" width="80%" alt="花紋款 123 mm 握把 A3 工程圖">
+</p>
 
-## 4. How to regenerate
+### NAGA 鱗片鏤空款（第三版外框，版本待選定）
 
-1. **Inside Blender**: Text Editor → open `shrimp_rod_generator.py` → *Run Script*. The script deletes everything named `SR_*` and rebuilds it from `PARAMS`.
-2. **Through Blender MCP** (`execute_blender_code`):
-   ```python
-   RUN_CONFIG = {"mode": "variant", "flowers": 4, "clear_scene": True,
-                 "save": r"...\shrimp_rod_variant_4flowers.blend",
-                 "render": {"full": r"...\full_side_view.png"}}
-   p = r"C:\Users\YueLiao\Downloads\mountain\SP\蝦竿\shrimp_rod_generator.py"
-   exec(compile(open(p, encoding="utf-8").read(), p, "exec"))
+祖母綠的蛇鱗狀鏤空外框包住金色內管，兩端是黑色與金色的端件。外框由腳本直接產生網格，沒有用布林運算，每條肋都有多道稜線。
+
+外框做過三版。第三版（多稜線）是目前的主檔，第二版（立體肋）保存在 `NAGA/archive_v2_ribbon_ribs/`，兩版還沒決定要用哪一版。
+
+<p align="center">
+  <img src="NAGA/renders/naga_hero.png" width="98%" alt="NAGA 握把主視覺">
+</p>
+
+<p align="center">
+  <img src="NAGA/renders/naga_scale_detail.png" width="49%" alt="鱗片外框特寫">
+  <img src="NAGA/renders/naga_v2_v3_compare.png" width="49%" alt="第二版與第三版外框比較">
+</p>
+
+## 核心功能
+
+- **改參數重建整支竿**：尺寸、花數、鱗片數都集中在腳本開頭的 `PARAMS`。改值後重跑，模型、材質、燈光與相機會一起重建。
+- **多版本並存**：
+  - 花紋款可產生三種排列：A 每排 4 朵、B 每排 3 朵、C 4／3 交錯。
+  - NAGA 款可產生兩種配色：綠框金管、金框綠管。舊版外框可用 preset 重建。
+- **產品渲染**：內建攝影棚燈光與多個相機（全竿、握把、特寫、比較圖），用 Cycles 輸出。
+- **幾何驗證**：自動檢查以下項目，結果輸出成 JSON 報告：
+  - 外徑、壁厚、長度
+  - 貫穿孔數（由拓撲計算）
+  - 非流形邊與退化面
+- **A3 工程圖**：從模型網格擷取三視圖與剖面線稿，排成 A3 PDF，內容包含尺寸標註與標題欄。
+
+## 主要元件
+
+| 元件 | 主要責任 |
+| --- | --- |
+| [`shrimp_rod_generator.py`](shrimp_rod_generator.py) | 花紋款產生器：竿身、錐段、花紋管（布林切孔）、尾端、材質、攝影棚、驗證、渲染 |
+| [`drawing_A3/`](drawing_A3/) | 花紋款 123 mm 握把版模型與 A3 工程圖的產生流程 |
+| [`NAGA/naga_rod_generator.py`](NAGA/naga_rod_generator.py) | NAGA 款產生器：鱗片外框網格、內管、端件、竿身與 NAGA 標誌、驗證、渲染 |
+| [`NAGA/drawing_A3/`](NAGA/drawing_A3/) | NAGA 握把 A3 工程圖的產生流程 |
+| [`validation/`](validation/)、[`NAGA/validation/`](NAGA/validation/) | 幾何驗證報告 |
+
+## 開發需求
+
+| 類別 | 需求 | 說明 |
+| --- | --- | --- |
+| 建模軟體 | Blender 5.2 LTS（測試版本 5.2.1） | 產生器與工程圖擷取腳本都在 Blender 內執行（bpy） |
+| Python 套件 | reportlab、Pillow；PyMuPDF（選用） | 只有排 A3 PDF 的 `layout_a3.py` 需要，在一般 Python 環境執行；PyMuPDF 用來輸出預覽圖 |
+| 字型 | Times New Roman Italic | NAGA 標誌文字。`LOGO_FONT` 預設為 `C:\Windows\Fonts\timesi.ttf`，非 Windows 環境要改路徑 |
+| 顯示卡（選用） | 原渲染使用 Cycles + OptiX（RTX 5070 Ti） | 只建模與驗證時不需要 |
+
+單位與座標：1 Blender unit = 1 mm，竿沿 +X 軸，竿尖在 x = 0。
+
+## 快速開始
+
+1. **直接看模型**：用 Blender 5.2 開啟下列任一檔案。
+   - `shrimp_rod_master.blend`：花紋款，C 排列可見，A／B 已建好但隱藏。
+   - `NAGA/naga_shrimp_rod.blend`：NAGA 款。
+2. **在 Blender 內重建**：Text Editor 開啟產生器，執行 Run Script。腳本會刪除再重建所有 `SR_*`（花紋款）或 `NG_*`（NAGA 款）物件，場景裡其他物件不動。
+3. **用命令列重建**：在 repo 根目錄執行下列指令。Windows 上 Blender 通常不在 PATH，`blender` 要換成完整路徑，例如 `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"`。
+
+   ```bash
+   mkdir build
+   blender -b --factory-startup --python shrimp_rod_generator.py -- --variant 4 --save build/floral.blend --report build/floral.json
+   blender -b --factory-startup --python NAGA/naga_rod_generator.py -- --save build/naga.blend --report build/naga.json
    ```
-   `mode: "master"` builds the stacked set; each `variants` entry is `[flowers, tag, z_offset, layout, hidden]`
-   (default: `[[4,"C",0,"alternate",false],[4,"A",28,"equal",true],[3,"B",-28,"equal",true]]`).
-   Render keys: `full`, `quarter`, `closeup`, `ortho`, `comparison`.
-   Keep one or two renders per call (the MCP socket times out after 180 s).
-3. **Headless**:
-   ```
-   blender -b --python shrimp_rod_generator.py -- --variant 3 --save out.blend --render ortho=out.png
-   ```
 
-## 5. How to change the flower count
+   - 要一起建 A／B／C 三種排列，把 `--variant 4` 換成 `--master`。
+   - 加 `--render 視角=路徑` 會輸出渲染圖，例如 `--render full=build/full.png`。
+     - 花紋款的視角：`full`、`quarter`、`closeup`、`ortho`、`comparison`
+     - NAGA 款的視角：`hero`、`side`、`detail`、`full`、`variants`
+   - 花紋款的輸出目錄要先存在：`--save` 只給檔名（例如 `out.blend`），或 `--report` 指向不存在的目錄，都會出現 `FileNotFoundError`。
+4. **檢查結果**：打開 JSON 報告。
+   - 花紋款：`cut_through_ok` 應為 `true`，`non_manifold_edges` 應為 `0`。
+   - NAGA 款：`openings_by_topology` 應等於 `openings_expected`（75）。
 
-Edit `PARAMS["FLOWERS_PER_ROW"]` (4 → 3, or any integer) and run again. Nothing else changes:
-the petal shape, size and material are identical in every variant; only the count and the axial pitch change.
+## 專案目錄結構
 
-Layout rule (`FLOWER_SPACING = 0` → auto): the N flowers of a row are spread so that the **union of all rows fills exactly
-`ACTIVE_FLORAL_LENGTH`**; alternate rows are shifted by `ROW_STAGGER × pitch` (reference lattice = half a pitch).
-
+```text
+shrimp-rod-blender/
+├── shrimp_rod_generator.py        # 花紋款產生器
+├── shrimp_rod_master.blend        # 花紋款主檔（C 可見，A／B 隱藏）
+├── shrimp_rod_variant_*.blend     # 單一排列版本（4 朵、3 朵、4／3 交錯）
+├── 1104.png                       # A／B 排列比較圖
+├── renders/                       # 花紋款渲染圖
+├── validation/                    # 花紋款驗證報告
+├── drawing_A3/                    # 花紋款 123 mm 握把 A3 工程圖
+├── reference/                     # 花紋款參考圖（第三方資料不上傳）
+├── docs/
+│   └── floral_rod.md              # 花紋款完整技術說明
+└── NAGA/
+    ├── naga_rod_generator.py      # NAGA 款產生器（第三版外框）
+    ├── naga_shrimp_rod.blend      # NAGA 款主檔
+    ├── renders/                   # 渲染圖與第二／三版比較圖
+    ├── validation/                # 驗證報告
+    ├── drawing_A3/                # A3 工程圖
+    ├── archive_v1_flat_lattice/   # 第一版外框
+    ├── archive_v2_ribbon_ribs/    # 第二版外框
+    └── reference/                 # 設計參考板
 ```
-pitch = (ACTIVE_FLORAL_LENGTH − flower_axial_extent) / (FLOWERS_PER_ROW − 1 + ROW_STAGGER)
-```
 
-| Flowers / row | Pitch | Flowers on the handle (6 rows) | Note |
-|---|---|---|---|
-| 6 (reference) | 12.0 mm | 36 | matches the 11.9 mm pitch measured in image 1 |
-| **4 (Variant A, default)** | 18.9 mm | 24 | ≈ half the original density |
-| 3 (Variant B) | 26.4 mm | 18 | sparser alternative |
+## 已知限制
 
-Set `FLOWER_SPACING` to a value in mm to force a pitch instead (the pattern is then centred in the active region).
+- **尺寸都不是實測值，不能直接當加工規格。**
+  - 花紋款：只有外徑 18、壁厚 1.5、花紋管 90、花紋區 76（mm）是需求方給的暫定值，其餘都由圖片推估。
+  - NAGA 款：需求方沒有提供尺寸。外徑、壁厚、外框長度沿用花紋款，其餘依參考圖比例估計。全長 729.55 mm 只是暫填的值。
+- NAGA 款的第二版和第三版外框還沒選定。
+- `NAGA/drawing_A3/` 的工程圖是依第一版外框畫的，跟現行模型不符，不可用於打樣。
+- `reference/` 裡的需求方對話截圖與工廠參考圖沒有上傳到 repo。
 
-**Alternating 4 / 3 rows** (`ROW_LAYOUT = "alternate"`, Variant C): odd rows keep `FLOWERS_PER_ROW` flowers, even rows carry one
-fewer, placed midway between them (a true triangular lattice, every row mirror-symmetric about the zone centre):
+## 文件索引
 
-```
-pitch = (ACTIVE_FLORAL_LENGTH − flower_axial_extent) / (FLOWERS_PER_ROW − 1)      # 22.0 mm for 4 / 3
-```
+| 文件 | 路徑 | 說明 |
+| --- | --- | --- |
+| 花紋款技術說明 | [docs/floral_rod.md](docs/floral_rod.md) | 參數表、花朵排列規則、驗證結果、各尺寸的來源 |
+| 花紋款驗證報告 | [validation/VALIDATION.md](validation/VALIDATION.md) | 幾何檢查明細 |
+| 花紋款 123 mm 握把工程圖 | [drawing_A3/README.md](drawing_A3/README.md) | 段長決定、版面、重製步驟 |
+| NAGA 握把工程圖 | [NAGA/drawing_A3/README.md](NAGA/drawing_A3/README.md) | 尺寸來源、線稿做法、重製步驟 |
+| NAGA 產生器說明 | [NAGA/naga_rod_generator.py](NAGA/naga_rod_generator.py) 開頭註解 | `RUN_CONFIG` 參數、鱗片外框網格的做法 |
 
-| Layout | Rows | Flowers on the handle | Pitch |
-|---|---|---|---|
-| `equal`, N = 4 (A) | 4-4-4-4-4-4, alternate rows shifted half a pitch | 24 | 18.9 mm |
-| `alternate`, N = 4 (C) | 4-3-4-3-4-3 | 21 | 22.0 mm |
-| `equal`, N = 3 (B) | 3-3-3-3-3-3, shifted | 18 | 26.4 mm |
+## 維護者資訊
 
-Run it through MCP with `RUN_CONFIG = {"mode": "variant", "flowers": 4, "layout": "alternate"}`; in master mode each entry of
-`variants` is `[flowers, tag, z_offset, layout]`.
-
-## 6. How to change dimensions
-
-All parameters are at the top of the script (mm, degrees). The most important ones:
-
-| Parameter | Default | Meaning |
-|---|---|---|
-| `OUTER_DIAMETER` / `WALL_THICKNESS` | 18.0 / 1.5 | perforated handle tube at mid-length (inner diameter there = 15.0) |
-| `HANDLE_BARREL_END_DIAMETER` | 16.2 | outer diameter at both ends of the decorative zone; the outer profile is a circular arc through the three diameters (photo-derived). Set equal to `OUTER_DIAMETER` for a straight cylinder |
-| `BARREL_CONSTANT_WALL` | True | inner surface follows the arc so the wall is 1.5 mm everywhere; False = straight 15 mm bore, wall thins toward the ends |
-| `DECORATIVE_ZONE_LENGTH` | 90.0 | decorative (barrel) section |
-| `ACTIVE_FLORAL_LENGTH` | 76.0 | length carrying the lattice, kept separate; `FLORAL_ZONE_OFFSET` shifts it (0 = centred) |
-| `FLOWERS_PER_ROW`, `FLOWER_SPACING` | 4, 0 (auto) | see §5 |
-| `CIRCUMFERENTIAL_ROW_COUNT`, `ROW_STAGGER` | 6, 0.5 | rows around the handle and their alternating shift |
-| `ROW_LAYOUT` | "alternate" | "alternate" = rows alternate N and N−1 flowers (4 / 3 interleaved, the chosen design); "equal" = every row N flowers |
-| `PATTERN_ROTATION`, `PATTERN_PHASE` | 0, 0 | rotate every flower about its normal / rotate the whole lattice about the rod axis |
-| `FLOWER_SIZE`, `PETAL_LENGTH`, `PETAL_WIDTH`, `PETAL_COUNT` | 9.6, 4.2, 1.5, 6 | one marquise (lens) petal; hub radius = FLOWER_SIZE/2 − PETAL_LENGTH = 0.6 |
-| `FLOWER_AXIAL_STRETCH` | 1.2 | image-derived elongation along the axis; 1.0 = perfectly symmetric rosette |
-| `CUTOUT_EDGE_BEVEL`, `CUTOUT_WELD_DISTANCE` | 0.08, 0.003 | cut-edge bevel (0 disables) and the weld that removes zero-area bevel faces at petal tips |
-| `HANDLE_TAPER`, `HANDLE_TAPER_LENGTH` | 0.44, 58 | cone start diameter as a fraction of OD, cone length |
-| `GOLD_RING_WIDTH`, `RING1_DIAMETER`, `RING2_DIAMETER` | 1.2, 4.6, 5.4 | transition rings |
-| `REAR_*`, `END_CAP_*` | see script | rear shoulder, knurled gold ring, rounded cap |
-| `SHAFT_*`, `GREY_SECTION_*`, `CONNECTOR_*` | see script | tapered shaft with spiral stripe, gunmetal section, emerald connector |
-| `SEGMENTS_*`, `TUBE_AXIAL_STEP`, `TUBE_SMOOTH_ANGLE` | 144/64/48, 2.5, 12 | mesh resolution; keep `TUBE_SMOOTH_ANGLE` above 360/`SEGMENTS_HANDLE` and below 30 |
-
-## 7. Validation (see `validation/VALIDATION.md`)
-
-Checked on the evaluated tube mesh of every saved file: OD 18.000 mm at mid-length and 16.199 mm at the zone ends
-(barrel arc radius 1125 mm), wall 1.500–1.502 mm on every lathe ring (inner 15.00 mm mid / 13.39 mm ends),
-zone 90.000 mm, floral region 76.000 mm centred at x = 312–388 in the 305–395 zone, 4 / 3 flowers per row,
-**144 / 108 through-holes confirmed by topology (genus)**, one connected shell, 0 non-manifold edges, 0 boundary edges,
-0 degenerate faces, 0 self-intersecting face pairs, smallest metal bridge 0.52 mm (between petals at the hub),
-≥ 4.5 mm between neighbouring flowers.
-
-## 8. Which dimensions are confirmed, image-derived, or unconfirmed
-
-| Status | Dimensions |
-|---|---|
-| Supplied (provisional inputs, not CNC specs) | OD 18, wall 1.5 (ID 15), decorative zone 90, active floral length 76, 4 (alt. 3) flowers per row |
-| Photo-derived (image 3, phone photo of the real tube in a caliper) | barrel profile: end diameter ≈ 0.90 × mid diameter → 16.2 mm with OD 18; circular arc assumed; the physical tube is ≈ 76 mm long (the briefed 90 mm zone / 76 mm floral split is kept as instructed) |
-| Image-derived estimates (scale 4.17 px/mm from the 18 mm handle in image 1; ±0.3 mm, ±5° on flower details) | flower tip-to-tip ≈ 9.6 mm, petal ≈ 4.2 × 1.5 mm, hub ≈ 0.6 mm, axial stretch ≈ 1.2, 6 rows at 60°, original pitch ≈ 12 mm; cone 58 mm (Ø 7.9 → 18); rear shoulder 8.6, gold ring Ø 15.1 × 2.9, cap 4.3 (Ø 14.4); gunmetal section 30 × Ø 5.0, rings 1.2 wide, connector 21.6 × Ø 5.2; shaft 193 mm, Ø 1.5 → 3.8; floral region in the image sits ≈ 3.5 mm nearer the butt than centred (`FLORAL_ZONE_OFFSET = 0` keeps the briefed centring) |
-| **Unconfirmed** | total rod length (410.8 mm is the image proportion only), every shaft/transition diameter, spiral stripe pitch, knurl pitch and depth, cut-edge treatment, liner material, all tolerances |
-
-Image-1 uncertainties that were *not* resolved by inventing geometry: whether the diagonal petals are genuinely longer than the
-circumferential ones (modelled with `FLOWER_AXIAL_STRETCH`, set 1.0 for a symmetric rosette), the exact hub size (petal inner tips
-nearly touch), and the hole-wall finish (modelled as the same anodised emerald as the surface; the gold seen through the cut-outs is a
-separate gold liner with a slight self-emission).
-
-## 9. Notes
-
-- Materials are Principled BSDF: emerald anodised metal (metallic 1, roughness 0.22, light coat), champagne gold (roughness 0.30),
-  gunmetal (roughness 0.16), glossy black graphite with a procedural green helical stripe (object-space shader, no texture holes).
-- The world background is the reference navy (#171C23); lighting is four area lights (top strip key, front fill, back-top rim, bottom kick),
-  camera-invisible, identical for every variant.
-- Nothing is applied destructively: lathe meshes are plain, the perforation stays a live Boolean on the cutter object, so petal
-  parameters can be edited by re-running the script without touching the rest of the scene.
+- **專案**：蝦竿握把外觀開發（花紋鏤空款、NAGA 鱗片款）
+- **Owner**：待確認
+- **主要平台**：Blender 5.2 LTS（Windows）
