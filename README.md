@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="renders/three_quarter_view.png" width="49%" alt="花紋鏤空款握把">
-  <img src="NAGA/renders/naga_colourways.png" width="49%" alt="NAGA 鱗片鏤空款握把，兩種配色">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_variants.png" width="49%" alt="NAGA 鱗片鏤空款握把（客製尺寸版），兩種配色">
 </p>
 
 ## 專案簡介
@@ -34,19 +34,37 @@
   <img src="drawing_A3/蝦竿握把_123mm_A3_preview.png" width="80%" alt="花紋款 123 mm 握把 A3 工程圖">
 </p>
 
-### NAGA 鱗片鏤空款（第三版外框，版本待選定）
+### NAGA 鱗片鏤空款（第二版、第三版外框並存，版本待選定）
 
 祖母綠的蛇鱗狀鏤空外框包住金色內管，兩端是黑色與金色的端件。外框由腳本直接產生網格，沒有用布林運算，每條肋都有多道稜線。
 
 外框做過三版。第三版（多稜線）是目前的主檔，第二版（立體肋）保存在 `NAGA/archive_v2_ribbon_ribs/`，兩版還沒決定要用哪一版。
 
+下面的主視覺、特寫與工程圖是最新的客製尺寸版，在 [`NAGA/archive_v2_ribbon_ribs/drawing_A3/`](NAGA/archive_v2_ribbon_ribs/drawing_A3/)。它用第二版外框，依需求方在圖上手寫標記的尺寸重建：握把段 171.35 mm，前箍 Ø6、前錐 40、外框長 90（中央 Ø19、兩端 Ø16），Ø4 金色內管從握把最前端貫穿到外框尾端。
+
 <p align="center">
-  <img src="NAGA/renders/naga_hero.png" width="98%" alt="NAGA 握把主視覺">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_p01_hero.png" width="98%" alt="NAGA 客製尺寸版握把主視覺，前面細長竿身的尾節貼上圖案">
 </p>
 
 <p align="center">
-  <img src="NAGA/renders/naga_scale_detail.png" width="49%" alt="鱗片外框特寫">
-  <img src="NAGA/renders/naga_v2_v3_compare.png" width="49%" alt="第二版與第三版外框比較">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_detail.png" width="49%" alt="鱗片外框特寫（客製尺寸版）">
+  <img src="NAGA/renders/naga_v2_v3_compare.png" width="49%" alt="第二版與第三版（多稜線）外框比較">
+</p>
+
+握把前面細長竿身的尾節貼上需求方給的圖案（設計稿第 01 款，黑底綠緞帶與金線）。圖案只在渲染圖上，模型檔與工程圖沒有，貼法與打光見 [工程圖資料夾的 README](NAGA/archive_v2_ribbon_ribs/drawing_A3/README.md)。
+
+<p align="center">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_p01_rod.png" width="98%" alt="握把與竿身尾節圖案">
+</p>
+
+<p align="center">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_p01_patternclose.png" width="98%" alt="竿身尾節圖案特寫">
+</p>
+
+客製尺寸版握把段的 A3 工程圖（主視圖、轉 90° 視圖、剖面 B–B、立體圖）：
+
+<p align="center">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/NAGA蝦竿握把_v2_A3_preview.png" width="80%" alt="NAGA 客製尺寸版握把 A3 工程圖">
 </p>
 
 ## 核心功能
@@ -70,6 +88,7 @@
 | [`drawing_A3/`](drawing_A3/) | 花紋款 123 mm 握把版模型與 A3 工程圖的產生流程 |
 | [`NAGA/naga_rod_generator.py`](NAGA/naga_rod_generator.py) | NAGA 款產生器：鱗片外框網格、內管、端件、竿身與 NAGA 標誌、驗證、渲染 |
 | [`NAGA/drawing_A3/`](NAGA/drawing_A3/) | NAGA 握把 A3 工程圖的產生流程 |
+| [`NAGA/archive_v2_ribbon_ribs/drawing_A3/`](NAGA/archive_v2_ribbon_ribs/drawing_A3/) | NAGA 客製尺寸版（第二版外框）：模型、A3 工程圖、渲染腳本與渲染圖、竿身圖案提案 |
 | [`validation/`](validation/)、[`NAGA/validation/`](NAGA/validation/) | 幾何驗證報告 |
 
 ## 開發需求
@@ -123,11 +142,12 @@ shrimp-rod-blender/
 └── NAGA/
     ├── naga_rod_generator.py      # NAGA 款產生器（第三版外框）
     ├── naga_shrimp_rod.blend      # NAGA 款主檔
-    ├── renders/                   # 渲染圖與第二／三版比較圖
+    ├── renders/                   # 第三版渲染圖與第二／三版比較圖
     ├── validation/                # 驗證報告
     ├── drawing_A3/                # A3 工程圖
     ├── archive_v1_flat_lattice/   # 第一版外框
     ├── archive_v2_ribbon_ribs/    # 第二版外框
+    │   └── drawing_A3/            # 客製尺寸版：模型、A3 工程圖、渲染圖、竿身圖案提案
     └── reference/                 # 設計參考板
 ```
 
@@ -136,8 +156,9 @@ shrimp-rod-blender/
 - **尺寸都不是實測值，不能直接當加工規格。**
   - 花紋款：只有外徑 18、壁厚 1.5、花紋管 90、花紋區 76（mm）是需求方給的暫定值，其餘都由圖片推估。
   - NAGA 款：需求方沒有提供尺寸。外徑、壁厚、外框長度沿用花紋款，其餘依參考圖比例估計。全長 729.55 mm 只是暫填的值。
+  - NAGA 客製尺寸版：前箍 Ø6、前錐 40、外框長 90、外框 Ø19／Ø16、Ø4 內管貫穿到前端，是需求方在圖上手寫標記的值；其餘仍是估計，待確認的項目列在該資料夾的 README。
 - NAGA 款的第二版和第三版外框還沒選定。
-- `NAGA/drawing_A3/` 的工程圖是依第一版外框畫的，跟現行模型不符，不可用於打樣。
+- `NAGA/drawing_A3/` 的工程圖是依第一版外框畫的，跟現行模型不符，不可用於打樣。客製尺寸版有自己的工程圖，在 `NAGA/archive_v2_ribbon_ribs/drawing_A3/`。
 - `reference/` 裡的需求方對話截圖與工廠參考圖沒有上傳到 repo。
 
 ## 文件索引
@@ -148,6 +169,7 @@ shrimp-rod-blender/
 | 花紋款驗證報告 | [validation/VALIDATION.md](validation/VALIDATION.md) | 幾何檢查明細 |
 | 花紋款 123 mm 握把工程圖 | [drawing_A3/README.md](drawing_A3/README.md) | 段長決定、版面、重製步驟 |
 | NAGA 握把工程圖 | [NAGA/drawing_A3/README.md](NAGA/drawing_A3/README.md) | 尺寸來源、線稿做法、重製步驟 |
+| NAGA 客製尺寸版 | [NAGA/archive_v2_ribbon_ribs/drawing_A3/README.md](NAGA/archive_v2_ribbon_ribs/drawing_A3/README.md) | 尺寸決定與待確認項目、竿身圖案、渲染與前段設計提案 |
 | NAGA 產生器說明 | [NAGA/naga_rod_generator.py](NAGA/naga_rod_generator.py) 開頭註解 | `RUN_CONFIG` 參數、鱗片外框網格的做法 |
 
 ## 維護者資訊
