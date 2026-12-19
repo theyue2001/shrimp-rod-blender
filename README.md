@@ -3,8 +3,8 @@
 用 Blender Python 腳本產生的蝦竿參數化模型，包含兩款鏤空握把設計，附產品渲染圖、幾何驗證報告與 A3 工程圖。
 
 <p align="center">
-  <img src="renders/three_quarter_view.png" width="49%" alt="花紋鏤空款握把">
-  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_variants.png" width="49%" alt="NAGA 鱗片鏤空款握把（客製尺寸版），兩種配色">
+  <img src="NAGA/renders/naga_colourways.png" width="49%" alt="NAGA 鱗片鏤空款握把（第三版多稜線外框），兩種配色">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_variants.png" width="49%" alt="NAGA 鱗片鏤空款握把（客製尺寸版，第二版外框），兩種配色">
 </p>
 
 ## 專案簡介
@@ -13,42 +13,29 @@
 
 目前有兩款設計。
 
-### 花紋鏤空款（定案：4／3 交錯排列）
-
-祖母綠陽極金屬握把，裝飾管上有貫穿的六瓣花孔，從孔可以看到內層的金色襯管。
-
-需求方回饋原圖太密：7.6 cm 內每一直排有 6–7 朵花，要求減半。最後定案為 4 朵與 3 朵交錯排列，共 21 朵。
-
-<p align="center">
-  <img src="renders/floral_closeup.png" width="49%" alt="花紋特寫">
-  <img src="renders/floral_comparison.png" width="49%" alt="三種排列比較：A 每排 4 朵、C 4／3 交錯、B 每排 3 朵">
-</p>
-
-<p align="center">
-  <img src="renders/full_side_view.png" width="98%" alt="花紋款全竿側視">
-</p>
-
-123 mm 握把的 A3 工程圖（主視圖、轉 90° 視圖、剖面 B–B、立體圖）：
-
-<p align="center">
-  <img src="drawing_A3/蝦竿握把_123mm_A3_preview.png" width="80%" alt="花紋款 123 mm 握把 A3 工程圖">
-</p>
-
 ### NAGA 鱗片鏤空款（第二版、第三版外框並存，版本待選定）
 
 祖母綠的蛇鱗狀鏤空外框包住金色內管，兩端是黑色與金色的端件。外框由腳本直接產生網格，沒有用布林運算，每條肋都有多道稜線。
 
 外框做過三版。第三版（多稜線）是目前的主檔，第二版（立體肋）保存在 `NAGA/archive_v2_ribbon_ribs/`，兩版還沒決定要用哪一版。
 
-下面的主視覺、特寫與工程圖是最新的客製尺寸版，在 [`NAGA/archive_v2_ribbon_ribs/drawing_A3/`](NAGA/archive_v2_ribbon_ribs/drawing_A3/)。它用第二版外框，依需求方在圖上手寫標記的尺寸重建：握把段 171.35 mm，前箍 Ø6、前錐 40、外框長 90（中央 Ø19、兩端 Ø16），Ø4 金色內管從握把最前端貫穿到外框尾端。
+**第三版（多稜線外框，目前的主檔）**
 
 <p align="center">
-  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_p01_hero.png" width="98%" alt="NAGA 客製尺寸版握把主視覺，前面細長竿身的尾節貼上圖案">
+  <img src="NAGA/renders/naga_hero.png" width="98%" alt="NAGA 握把主視覺（第三版多稜線）">
 </p>
 
 <p align="center">
-  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_detail.png" width="49%" alt="鱗片外框特寫（客製尺寸版）">
+  <img src="NAGA/renders/naga_scale_detail.png" width="49%" alt="鱗片外框特寫（第三版多稜線）">
   <img src="NAGA/renders/naga_v2_v3_compare.png" width="49%" alt="第二版與第三版（多稜線）外框比較">
+</p>
+
+**客製尺寸版（第二版外框）**
+
+最新的客製尺寸版在 [`NAGA/archive_v2_ribbon_ribs/drawing_A3/`](NAGA/archive_v2_ribbon_ribs/drawing_A3/)。它依需求方在圖上手寫標記的尺寸重建：握把段 171.35 mm，前箍 Ø6、前錐 40、外框長 90（中央 Ø19、兩端 Ø16），Ø4 金色內管從握把最前端貫穿到外框尾端。
+
+<p align="center">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_p01_hero.png" width="98%" alt="NAGA 客製尺寸版握把主視覺，前面細長竿身的尾節貼上圖案">
 </p>
 
 握把前面細長竿身的尾節貼上需求方給的圖案（設計稿第 01 款，黑底綠緞帶與金線）。圖案只在渲染圖上，模型檔與工程圖沒有，貼法與打光見 [工程圖資料夾的 README](NAGA/archive_v2_ribbon_ribs/drawing_A3/README.md)。
@@ -58,7 +45,8 @@
 </p>
 
 <p align="center">
-  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_p01_patternclose.png" width="98%" alt="竿身尾節圖案特寫">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_detail.png" width="49%" alt="鱗片外框特寫（客製尺寸版）">
+  <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/renders/naga_v2_custom_p01_patternclose.png" width="49%" alt="竿身尾節圖案特寫">
 </p>
 
 客製尺寸版握把段的 A3 工程圖（主視圖、轉 90° 視圖、剖面 B–B、立體圖）：
@@ -66,6 +54,12 @@
 <p align="center">
   <img src="NAGA/archive_v2_ribbon_ribs/drawing_A3/NAGA蝦竿握把_v2_A3_preview.png" width="80%" alt="NAGA 客製尺寸版握把 A3 工程圖">
 </p>
+
+### 花紋鏤空款（定案：4／3 交錯排列，較早的設計）
+
+祖母綠陽極金屬握把，裝飾管上有貫穿的六瓣花孔，從孔可以看到內層的金色襯管。需求方回饋原圖太密（7.6 cm 內每一直排有 6–7 朵花），要求減半，最後定案為 4 朵與 3 朵交錯排列，共 21 朵。
+
+這款不再在首頁展示渲染圖。渲染圖仍在 [`renders/`](renders/)，123 mm 握把的 A3 工程圖在 [`drawing_A3/`](drawing_A3/)，技術說明見 [docs/floral_rod.md](docs/floral_rod.md)。
 
 ## 核心功能
 
