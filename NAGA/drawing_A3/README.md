@@ -3,7 +3,7 @@
 交付檔：`NAGA蝦竿握把_A3.pdf`（A3 橫式、白底黑線、向量）；`NAGA蝦竿握把_A3_preview.png` 為 150 dpi 預覽。
 依現行模型 `../naga_shrimp_rod.blend`（外框第三版：多稜線肋，圓周 5 片）畫，2026-12-18 出圖。
 
-第一版外框的舊圖連同腳本存在 `../archive_v1_flat_lattice/drawing_A3/`。第二版外框沒有出過圖。
+第一版外框的舊圖連同腳本存在 `../archive_v1_flat_lattice/drawing_A3/`，第二版的圖在 `../archive_v2_ribbon_ribs/drawing_A3/`。
 
 ## 尺寸來源
 
