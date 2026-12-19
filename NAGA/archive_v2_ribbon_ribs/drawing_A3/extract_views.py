@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Extract drawing geometry of the NAGA handle (scale frame version 2, ribbon ribs) from naga_v2_handle143.blend,
-the v2 model with the dimensions of build_params.py (build it first with build_handle143.py).
+"""Extract drawing geometry of the NAGA handle (scale frame version 2, ribbon ribs) from naga_v2_custom.blend,
+the v2 model with the dimensions of build_params.py (build it first with build_custom.py).
 
 Run headless (reads the .blend, never saves it):
-    blender -b --factory-startup naga_v2_handle143.blend --python extract_views.py
+    blender -b --factory-startup naga_v2_custom.blend --python extract_views.py
     (add  -- --no-render  to skip the shaded 3D view)
 Writes, next to this script:
     views.json        outline of the turned parts, visible lines of the scale frame in the main view and in the view

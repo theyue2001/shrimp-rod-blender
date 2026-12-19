@@ -8,8 +8,8 @@ handle drawings):
     right, vertically centred:                    large shaded 3D view
     bottom strip:                                 notes and title block
 
-Model : naga_v2_handle143.blend = the v2 generator with the dimensions of build_params.py (front section 40,
-        ferrule dia 6, frame dia 16 / 19 / 16; user decision 2026-12-19)
+Model : naga_v2_custom.blend = the v2 generator with the dimensions of build_params.py (cone 40,
+        ferrule dia 6, frame dia 16 / 19 / 16, inner tube to the front end; user decisions 2026-12-19)
 Input : views.json + perspective.png written by extract_views.py (geometry taken from the model mesh)
 Output: NAGA蝦竿握把_v2_A3.pdf (+ _preview.png when PyMuPDF is installed)   run: python layout_a3.py
 Every dimension value is computed from views.json.
@@ -31,7 +31,7 @@ S = 1.5                                     # scale of the three views
 SCALE_TXT = "1.5:1"
 X_ORG = 42.0                                # paper x of u = 0 (front end of the ferrule) for all three views
 YF, YT, YS = 236.0, 166.0, 100.0            # axis heights: main view, 90-deg view, section B-B
-ISO_BOX = (278.0, 115.5, 406.0)             # shaded 3D view: x0, y0, x1 (height follows the image aspect)
+ISO_BOX = (314.0, 118.0, 407.0)             # shaded 3D view: x0, y0, x1 (height follows the image aspect)
 # line weights of the frame lines (see extract_views.py for the classes)
 FRAME_W = [("far", W_HAIR), ("edge", W_FINE), ("ridge", W_HAIR), ("contour", W_MED), ("rim", W_MED)]
 
@@ -73,11 +73,14 @@ R_BAND = env(0.5 * (U_CAP0 + SG["rear_gold"][0]))
 R_MID, R_FR_END = BAR["R_mid"], BAR["R_end"]
 R_BTN = max(p[1] for p in D["profiles"]["CapButton_Gold"]["pts"])
 R_TUBE = max(p[1] for p in D["profiles"]["InnerTube"]["pts"])
+U_TUBE0 = min(p[0] for p in D["profiles"]["InnerTube"]["pts"])
+U_TUBE1 = max(p[0] for p in D["profiles"]["InnerTube"]["pts"])
+assert D["profiles"]["FrontCone_Ferrule"]["closed"] and abs(U_TUBE0) < 1e-3, "the tube must reach the front end through a bore"
 R_BORE, R_SEAT = BAR["r_lattice_bore"], BAR["r_seat"]
 U_MID = 0.5 * (U_FR0 + U_FR1)
 ROW_A, ROW_B = LAT["row_a"], LAT["row_b"]
 
-sh = Sheet(OUT, title="NAGA 蝦竿握把 – A3 工程圖（鱗片鏤空外框 第二版）", subject="Generated from naga_v2_handle143.blend")
+sh = Sheet(OUT, title="NAGA 蝦竿握把 – A3 工程圖（鱗片鏤空外框 第二版）", subject="Generated from naga_v2_custom.blend")
 X = lambda u: X_ORG + S * u
 
 # shaded 3D view first, so every vector line is drawn over its white background
@@ -182,9 +185,9 @@ sh.leader(lx, ly, lx + 14.0, YS - S * R_MID - 8.0, 44.0, "內管 Ø%s（模型�
 collar = U_LA0 - U_FR0
 front, rear = U_FR0, TOTAL - U_FR1
 notes = [
-    "1. 單位 mm。尺寸取自 3D 模型 naga_v2_handle143.blend（外框第二版：帶狀肋）；未經實物量測，公差、材質、表面處理未定。",
-    "2. 指定尺寸（2026-12-19）：前段長 %s（前箍前端至外框）、前箍 Ø%s、外框長 %s、外框中央 Ø%s、兩端 Ø%s；其餘依參考圖比例估計。" % (
-        fmt(front), fmt(2 * R_FER), fmt(U_FR1 - U_FR0), fmt(2 * R_MID), fmt(2 * R_FR_END)),
+    "1. 單位 mm。尺寸取自 3D 模型 naga_v2_custom.blend（外框第二版：帶狀肋）；未經實物量測，公差、材質、表面處理未定。",
+    "2. 指定尺寸（2026-12-19）：前錐長 %s、前箍 Ø%s、內管延伸至前端、外框長 %s、外框中央 Ø%s、兩端 Ø%s；其餘依參考圖比例估計。" % (
+        fmt(U_BAND0 - U_CONE0), fmt(2 * R_FER), fmt(U_FR1 - U_FR0), fmt(2 * R_MID), fmt(2 * R_FR_END)),
     "3. 握把段總長 %s（前箍至尾蓋鈕，不含竿身）＝前段 %s＋外框 %s＋後金環與尾蓋 %s。外框外廓為圓弧桶形 R%d，最大外徑在鱗片交點處。" % (
         fmt(TOTAL), fmt(front), fmt(U_FR1 - U_FR0), fmt(rear), round(BAR["arc_radius"])),
     "4. 外框長 %s＝端環 %s＋鱗片鏤空區 %s＋端環 %s。內孔：鏤空區 Ø%s；兩端配合孔 Ø%s 深 %s。金環、前錐大端、尾蓋 Ø%s。" % (
@@ -198,10 +201,11 @@ notes = [
     "7. 肋斷面：肋頂平面寬 %s；兩側斜面下降 %s（凹側即孔的圓端側，水平寬 %s；凸側 %s），斜面以下為垂直壁到內孔。" % (
         fmt(LAT["land_width"]), fmt(LAT["bevel_depth"]), fmt(LAT["bevel_inner"]), fmt(LAT["bevel_outer"])),
     "8. 端環朝鏤空區的邊為斜面：水平寬 %s、下降 %s。稜線均為銳邊。" % (fmt(LAT["bevel_collar"]), fmt(LAT["bevel_depth"])),
-    "9. 剖面依模型：前箍＋前錐、尾蓋、內管均為實心；前後金環厚 %s。" % fmt(PRM["GOLD_BAND_THICKNESS"]),
+    "9. 內管 Ø%s 自握把前端（u＝%s）貫穿前箍、前錐至 u＝%s，前箍＋前錐有 Ø%s 通孔；尾蓋、內管為實心；前後金環厚 %s。" % (
+        fmt(2 * R_TUBE), fmt(U_TUBE0), fmt(U_TUBE1), fmt(2 * R_TUBE), fmt(PRM["GOLD_BAND_THICKNESS"])),
 ]
 sh.notes(notes, pitch=4.6)
-sh.title_block("NAGA 蝦竿握把（鱗片鏤空外框 第二版）", SCALE_TXT, DRAW_DATE, "naga_v2_handle143.blend")
+sh.title_block("NAGA 蝦竿握把（鱗片鏤空外框 第二版）", SCALE_TXT, DRAW_DATE, "naga_v2_custom.blend")
 sh.save(PREVIEW)
 
 print("wrote", OUT, "%.0f kB" % (os.path.getsize(OUT) / 1024.0))
