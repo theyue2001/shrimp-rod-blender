@@ -103,6 +103,8 @@
 
 - 排版參考：DUALITY 160 蝦竿的盒標 PDF 第 1 頁（「你可以參考他原本細長竿子的排版」）。尾節的裁圖存在 `patterns/reference/duality_160_butt_section.png`。
 - logo：TITAN 立體字三色稿（藍、紅、灰）。灰色版轉成透明底 PNG，存在 `patterns/logo/titan_logo_grey.png`。
+  藍、紅兩版也存成透明底 PNG（`titan_logo_blue.png`、`titan_logo_red.png`，2026-12-22 使用者要單獨的 logo 檔時補存）。
+  三個檔都是向量 PDF 放大 6 倍轉出來的，約 1887 × 354 px；金色版是 `patterns/layout_d/logo_gold.png`（3774 × 708 px，灰色版放大 2 倍再換色）。
 - 「你先出平面圖給我」。所以先出平面稿，使用者同意後才貼到 3D（見下方）。
 - 看過第一版平面圖後：「空白部位名稱要叫naga 180，LOGO幫我換成符合整體配色的樣式」。品名定為 NAGA 180，logo 改成金色。
 - 第二版把品名排成襯線斜體，使用者：「不用斜體字，你就跟範例一樣就好正體」「你改完就可以貼了」。品名改成參考稿那種正體字，然後貼到 3D。
