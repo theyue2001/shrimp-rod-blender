@@ -1,0 +1,137 @@
+{
+ "ground_rgb": [
+  4,
+  54,
+  31
+ ],
+ "unit": "mm, tip of the blank at x = 0",
+ "note": "image paths are relative to this file; side 'through' = projected through the rod, 'front' = on the camera side only",
+ "render": {
+  "light": 2.2,
+  "gamma": 0.86,
+  "saturation": 1.15,
+  "value": 1.0
+ },
+ "layers": [
+  {
+   "image": "art_d_butt_1.png",
+   "x0": 450.3381,
+   "x1": 523.546,
+   "v0": -1.0,
+   "v1": 1.0,
+   "side": "through"
+  },
+  {
+   "image": "art_d_butt_2.png",
+   "x0": 523.192,
+   "x1": 596.4,
+   "v0": -1.0,
+   "v1": 1.0,
+   "side": "through"
+  },
+  {
+   "image": "art_d_echo_1.png",
+   "x0": 392.365,
+   "x1": 437.8,
+   "v0": -1.0,
+   "v1": 1.0,
+   "side": "through"
+  },
+  {
+   "image": "art_d_echo_2.png",
+   "x0": 305.437,
+   "x1": 340.8,
+   "v0": -1.0,
+   "v1": 1.0,
+   "side": "through"
+  },
+  {
+   "image": "art_d_echo_3.png",
+   "x0": 200.373,
+   "x1": 225.8,
+   "v0": -1.0,
+   "v1": 1.0,
+   "side": "through"
+  },
+  {
+   "image": "logo_gold.png",
+   "x0": 575.648,
+   "x1": 593.148,
+   "v0": -0.5575,
+   "v1": 0.7788,
+   "side": "front"
+  },
+  {
+   "image": "name.png",
+   "x0": 523.391,
+   "x1": 543.612,
+   "v0": -0.5664,
+   "v1": 0.5664,
+   "side": "front"
+  }
+ ],
+ "butt_zones": [
+  {
+   "kind": "line",
+   "x0": 594.453,
+   "x1": 594.807
+  },
+  {
+   "kind": "logo",
+   "x0": 575.648,
+   "x1": 593.148,
+   "picture_x0": 575.648,
+   "picture_x1": 593.148,
+   "height": 3.283,
+   "top_v": 0.7788,
+   "bottom_v": -0.5575,
+   "side": "front only",
+   "image": "logo_gold.png",
+   "letter_height": 2.727
+  },
+  {
+   "kind": "line",
+   "x0": 573.988,
+   "x1": 574.342
+  },
+  {
+   "kind": "band",
+   "x0": 570.205,
+   "x1": 572.396
+  },
+  {
+   "kind": "short",
+   "x0": 549.851,
+   "x1": 570.205
+  },
+  {
+   "kind": "line",
+   "x0": 549.497,
+   "x1": 549.851
+  },
+  {
+   "kind": "name",
+   "x0": 517.506,
+   "x1": 549.497,
+   "picture_x0": 523.391,
+   "picture_x1": 543.612,
+   "height": 2.6,
+   "top_v": 0.5664,
+   "bottom_v": -0.5664,
+   "side": "front only",
+   "image": "name.png",
+   "text": "NAGA 180",
+   "letter_height": 2.6
+  },
+  {
+   "kind": "line",
+   "x0": 517.152,
+   "x1": 517.506
+  },
+  {
+   "kind": "long",
+   "x0": 450.338,
+   "x1": 517.152
+  }
+ ]
+}

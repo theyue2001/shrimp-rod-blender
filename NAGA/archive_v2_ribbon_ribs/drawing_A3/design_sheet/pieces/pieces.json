@@ -1,0 +1,44 @@
+{
+ "unit": "mm, tip of the blank at x = 0",
+ "px_per_mm": 60.0,
+ "handle_x0": 600.0,
+ "rod_end": 771.35,
+ "pieces": [
+  {
+   "image": "piece_1.png",
+   "x0": 437.8,
+   "x1": 771.35,
+   "cut_x1": 771.35,
+   "half_height": 10.3,
+   "px": [
+    20013,
+    1236
+   ],
+   "what": "butt section and handle, as modelled"
+  },
+  {
+   "image": "piece_2.png",
+   "x0": 111.822,
+   "x1": 437.805,
+   "cut_x1": 437.8,
+   "half_height": 2.8167,
+   "px": [
+    19559,
+    338
+   ],
+   "what": "drawing: blank x 111.82 .. 437.80, picture art_d_echo_1.png as modelled, ring pair of the second joint moved to the thin end and scaled 0.602"
+  },
+  {
+   "image": "piece_3.png",
+   "x0": 0.0,
+   "x1": 327.117,
+   "cut_x1": 327.112,
+   "half_height": 2.8167,
+   "px": [
+    19627,
+    338
+   ],
+   "what": "drawing: blank x 0 .. 327.11, picture art_d_echo_2.png moved to x 291.75 .. 327.11, no rings"
+  }
+ ]
+}
