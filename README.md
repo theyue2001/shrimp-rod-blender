@@ -83,6 +83,7 @@
 | [`NAGA/naga_rod_generator.py`](NAGA/naga_rod_generator.py) | NAGA 款產生器：鱗片外框網格、內管、端件、竿身與 NAGA 標誌、驗證、渲染 |
 | [`NAGA/drawing_A3/`](NAGA/drawing_A3/) | NAGA 握把 A3 工程圖的產生流程 |
 | [`NAGA/archive_v2_ribbon_ribs/drawing_A3/`](NAGA/archive_v2_ribbon_ribs/drawing_A3/) | NAGA 客製尺寸版（第二版外框）：模型、A3 工程圖、渲染腳本與渲染圖、竿身圖案提案 |
+| [`NAGA/packaging/`](NAGA/packaging/) | NAGA 蝦竿包裝紙卡刀模（高 50 cm、中間 6.5 cm）、改尺寸腳本與預覽 |
 | [`validation/`](validation/)、[`NAGA/validation/`](NAGA/validation/) | 幾何驗證報告 |
 
 ## 開發需求
@@ -142,6 +143,7 @@ shrimp-rod-blender/
     ├── archive_v1_flat_lattice/   # 第一版外框
     ├── archive_v2_ribbon_ribs/    # 第二版外框
     │   └── drawing_A3/            # 客製尺寸版：模型、A3 工程圖、渲染圖、竿身圖案提案
+    ├── packaging/                 # 包裝紙卡刀模與改尺寸腳本
     └── reference/                 # 設計參考板
 ```
 
@@ -164,6 +166,7 @@ shrimp-rod-blender/
 | 花紋款 123 mm 握把工程圖 | [drawing_A3/README.md](drawing_A3/README.md) | 段長決定、版面、重製步驟 |
 | NAGA 握把工程圖 | [NAGA/drawing_A3/README.md](NAGA/drawing_A3/README.md) | 尺寸來源、線稿做法、重製步驟 |
 | NAGA 客製尺寸版 | [NAGA/archive_v2_ribbon_ribs/drawing_A3/README.md](NAGA/archive_v2_ribbon_ribs/drawing_A3/README.md) | 尺寸決定與待確認項目、竿身圖案、渲染與前段設計提案 |
+| NAGA 包裝刀模 | [NAGA/packaging/README.md](NAGA/packaging/README.md) | 尺寸決定與待確認項目、花紋圖解析度限制、重製步驟 |
 | NAGA 產生器說明 | [NAGA/naga_rod_generator.py](NAGA/naga_rod_generator.py) 開頭註解 | `RUN_CONFIG` 參數、鱗片外框網格的做法 |
 
 ## 維護者資訊
