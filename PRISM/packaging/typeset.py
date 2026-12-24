@@ -106,3 +106,25 @@ def mismatch(shapes, field):
     x0, y0, x1, y1 = int(min(xs)) - 6, int(min(ys)) - 6, int(max(xs)) + 7, int(max(ys)) + 7
     target = field[y0:y1, x0:x1]
     return float(np.abs(raster(shapes, x0, y0, x1 - x0, y1 - y0) - target).sum() / max(target.sum(), 1e-6))
+
+
+# ---- slanted text: stand the picture upright, set upright letters, lean them back ----------------
+def unshear(field, s, base):
+    """Slide the rows of field sideways so that strokes leaning s px to the right per px of height
+    stand upright. Row base (pixel k spans k..k+1) stays where it is."""
+    M = np.float32([[1, s, s * (0.5 - base)], [0, 1, 0]])
+    return cv2.warpAffine(field, M, (field.shape[1], field.shape[0]), flags=cv2.INTER_CUBIC)
+
+
+def best_shear(field, base, lo=0.0, hi=0.6, step=0.005):
+    """The lean at which the upright stems of field line up best (sharpest column profile)."""
+    best = None
+    for s in np.arange(lo, hi, step):
+        m = float((np.diff(unshear(field, s, base).sum(0)) ** 2).sum())
+        if best is None or m > best[0]: best = (m, float(s))
+    return best[1]
+
+
+def shear(shapes, s, base):
+    """Lean upright shapes s px to the right per px of height; the line y = base stays where it is."""
+    return [[[(op[0],) + tuple((p[0] + s * (base - p[1]), p[1]) for p in op[1:]) for op in sub] for sub in sh] for sh in shapes]

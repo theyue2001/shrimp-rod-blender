@@ -103,13 +103,7 @@ for sl in rules:
     y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
     sub = mx[y0 - 3:y1 + 3, x0 - 3:x1 + 3]
     px = sub[3:-3].mean(0); py = sub[:, 3:-3].mean(1)
-
-    def ends(p, o):
-        i = np.where(p > 0.5)[0]
-        s = i[0] - (p[i[0]] - 0.5) / (p[i[0]] - p[i[0] - 1])
-        e = i[-1] + 1 + (p[i[-1]] - 0.5) / (p[i[-1]] - p[i[-1] + 1])
-        return o + s, o + e
-    rx0, rx1 = ends(px, x0 - 3); ry0, ry1 = ends(py, y0 - 3)
+    rx0, rx1 = geom.span(px, x0 - 3); ry0, ry1 = geom.span(py, y0 - 3)
     rule_rects.append((rx0, ry0, rx1, ry1))
     print("rule  x %.2f..%.2f  y %.2f..%.2f  (%.2f x %.2f px)" % (rx0, rx1, ry0, ry1, rx1 - rx0, ry1 - ry0))
 

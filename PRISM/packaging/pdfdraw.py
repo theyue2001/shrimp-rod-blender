@@ -1,14 +1,22 @@
-"""Small drawing layer over reportlab: source-pixel coordinates in, PDF points out."""
+"""Small drawing layer over reportlab: source-pixel coordinates in, PDF points out.
+
+Colours are (r, g, b) or (c, m, y, k), each 0..1; one file should keep to one of the two."""
 import io
 import numpy as np
 from PIL import Image
+from reportlab import rl_config
 from reportlab.pdfgen import canvas
-from reportlab.lib.colors import Color
+from reportlab.lib.colors import Color, CMYKColor
 from reportlab.lib.utils import ImageReader
 import pymupdf
 
 MM = 72 / 25.4
 KAPPA = 0.5522847498
+rl_config.useA85 = 0          # image data as plain Flate streams, not ASCII85 on top of it
+
+
+def _colour(c):
+    return Color(*c) if len(c) == 3 else CMYKColor(*c)
 
 
 class Sheet:
@@ -17,8 +25,10 @@ class Sheet:
     px_box = (x0, y0, x1, y1) is the part of the source image that the page shows;
     mm_per_px sets the printed size."""
 
-    def __init__(self, path, px_box, mm_per_px):
+    def __init__(self, path, px_box, mm_per_px, intent=None):
+        """intent: rendering intent for everything on the page, e.g. "Perceptual" (None leaves it to the viewer)."""
         self.path = path
+        self.intent = intent
         self.x0, self.y0, self.x1, self.y1 = px_box
         self.k = mm_per_px * MM
         self.w = (self.x1 - self.x0) * self.k
@@ -42,10 +52,10 @@ class Sheet:
                 p.close()
         return p
 
-    def fill(self, shapes, rgb, separate=True, evenodd=True):
+    def fill(self, shapes, colour, separate=True, evenodd=True):
         """Fill shapes. separate=True writes one compound path per shape (one per letter).
         Traced shapes use the even-odd rule; font outlines need the non-zero rule."""
-        self.c.setFillColor(Color(*rgb))
+        self.c.setFillColor(_colour(colour))
         for group in ([[s] for s in shapes] if separate else [shapes]):
             self.c.drawPath(self._path(group), stroke=0, fill=1, fillMode=0 if evenodd else 1)
 
@@ -53,32 +63,42 @@ class Sheet:
         """Fill all shapes together with one linear gradient running from p0 to p1 (source pixels)."""
         self.c.saveState()
         self.c.clipPath(self._path(shapes), stroke=0, fill=0, fillMode=0)
-        self.c.linearGradient(*self.P(p0), *self.P(p1), [Color(*c) for c in colors], stops, extend=True)
+        self.c.linearGradient(*self.P(p0), *self.P(p1), [_colour(c) for c in colors], stops, extend=True)
         self.c.restoreState()
 
     def image(self, img, px_box, clip=None):
         """Place a PIL image over px_box = (x0, y0, x1, y1). An alpha channel becomes a soft mask.
-        clip: shapes that bound it."""
+        A CMYK image is stored as it is (255 = full ink). clip: shapes that bound it."""
         x0, y0, x1, y1 = px_box
         self.c.saveState()
         if clip is not None:
             self.c.clipPath(self._path(clip), stroke=0, fill=0, fillMode=0)
-        buf = io.BytesIO(); img.save(buf, "PNG"); buf.seek(0)
-        self.c.drawImage(ImageReader(buf), self.X(x0), self.Y(y1), (x1 - x0) * self.k, (y1 - y0) * self.k,
+        if img.mode == "CMYK":
+            src = img
+        else:
+            src = io.BytesIO(); img.save(src, "PNG"); src.seek(0)
+        self.c.drawImage(ImageReader(src), self.X(x0), self.Y(y1), (x1 - x0) * self.k, (y1 - y0) * self.k,
                          mask="auto" if img.mode in ("RGBA", "LA") else None)
         self.c.restoreState()
 
-    def save(self):
+    def save(self, boxes=None):
+        """boxes: page boxes to add, e.g. {"TrimBox": "[x0 y0 x1 y1]"} in PDF points from the bottom left."""
         self.c.showPage(); self.c.save()
         doc = pymupdf.open(self.path)
         page = doc[0]
+        for key, value in (boxes or {}).items():
+            doc.xref_set_key(page.xref, key, value)
         # reportlab opens every page by selecting Helvetica; nothing here is text, so drop the font
+        mark = b"BT /F1 12 Tf 14.4 TL ET"
         for xref in page.get_contents():
-            doc.update_stream(xref, doc.xref_stream(xref).replace(b"BT /F1 12 Tf 14.4 TL ET", b""))
+            stream = doc.xref_stream(xref)
+            assert mark in stream
+            doc.update_stream(xref, stream.replace(mark, b"/%s ri" % self.intent.encode() if self.intent else b""))
         doc.xref_set_key(page.xref, "Resources/Font", "null")
         for xref in range(1, doc.xref_length()):          # ask viewers to smooth enlarged images
             if doc.xref_get_key(xref, "Subtype")[1] == "/Image":
                 doc.xref_set_key(xref, "Interpolate", "true")
+                if self.intent: doc.xref_set_key(xref, "Intent", "/" + self.intent)
         data = doc.tobytes(garbage=4, deflate=True)
         doc.close()
         with open(self.path, "wb") as f:
@@ -108,6 +128,36 @@ def inset(q, d):
 
 def polygon(pts):
     return [[[("m", tuple(pts[0]))] + [("l", tuple(p)) for p in pts[1:]]]]
+
+
+def arc(o, r, a0, da):
+    """Curve segments for a circular arc about o, from angle a0 through da radians (y points down)."""
+    n = max(1, int(np.ceil(abs(da) / (np.pi / 2) - 1e-9)))
+    d = da / n; k = 4 / 3 * np.tan(d / 4) * r
+    ops = []
+    for i in range(n):
+        a = a0 + i * d; b = a + d
+        p0 = (o[0] + r * np.cos(a), o[1] + r * np.sin(a)); p3 = (o[0] + r * np.cos(b), o[1] + r * np.sin(b))
+        ops.append(("c", (p0[0] - k * np.sin(a), p0[1] + k * np.cos(a)), (p3[0] + k * np.sin(b), p3[1] - k * np.cos(b)), p3))
+    return ops
+
+
+def rounded_polygon(pts, radii):
+    """Polygon whose corner i is rounded off with radius radii[i] (0 keeps it sharp)."""
+    V = [np.asarray(p, float) for p in pts]; sub = []
+    for i, C in enumerate(V):
+        P, N = V[i - 1], V[(i + 1) % len(V)]
+        u1 = (P - C) / np.linalg.norm(P - C); u2 = (N - C) / np.linalg.norm(N - C)
+        if radii[i] <= 0:
+            sub.append(("l" if sub else "m", tuple(C))); continue
+        half = np.arccos(np.clip(u1 @ u2, -1, 1)) / 2
+        t = radii[i] / np.tan(half)
+        T1, T2 = C + t * u1, C + t * u2
+        b = (u1 + u2) / np.linalg.norm(u1 + u2); O = C + b * radii[i] / np.sin(half)
+        a1 = np.arctan2(T1[1] - O[1], T1[0] - O[0]); a2 = np.arctan2(T2[1] - O[1], T2[0] - O[0])
+        sub.append(("l" if sub else "m", tuple(T1)))
+        sub += arc(O, radii[i], a1, (a2 - a1 + np.pi) % (2 * np.pi) - np.pi)
+    return [[sub]]
 
 
 def circle(cx, cy, r):

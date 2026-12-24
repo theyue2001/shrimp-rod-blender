@@ -18,6 +18,8 @@ from PIL import Image
 from scipy import ndimage as ndi
 from scipy.optimize import least_squares
 import geom, tracelib, typeset
+from geom import fit_line, cross
+from fills import pushpull
 from pdfdraw import Sheet, polygon
 
 ap = argparse.ArgumentParser()
@@ -123,13 +125,7 @@ def soft_box(i):
     sl = objs_w[i - 1]
     y0, y1, x0, x1 = sl[0].start - 2, sl[0].stop + 2, sl[1].start - 2, sl[1].stop + 2
     f = np.where(id_w[y0:y1, x0:x1] == i, wf[y0:y1, x0:x1], 0)
-
-    def ends(p, o):
-        k = np.where(p > 0.5)[0]
-        s = k[0] - (p[k[0]] - 0.5) / (p[k[0]] - p[k[0] - 1])
-        e = k[-1] + 1 + (p[k[-1]] - 0.5) / (p[k[-1]] - p[k[-1] + 1])
-        return o + s, o + e
-    bx0, bx1 = ends(f.max(0), x0); by0, by1 = ends(f.max(1), y0)
+    bx0, bx1 = geom.span(f.max(0), x0); by0, by1 = geom.span(f.max(1), y0)
     return bx0, by0, bx1, by1
 
 
@@ -200,17 +196,6 @@ def side_points(p, q, margin=10):
     return edge_pts[(t > margin) & (t < np.linalg.norm(q - p) - margin) & (np.abs(off) < 5)]
 
 
-def fit_line(pts):
-    c = pts.mean(0); _, _, vt = np.linalg.svd(pts - c)
-    return c, vt[0]
-
-
-def cross(l1, l2):
-    (p, d), (q, e) = l1, l2
-    t = np.linalg.solve(np.array([d, -e]).T, q - p)
-    return p + t[0] * d
-
-
 L_top = fit_line(side_points(corner["tl"], corner["tr"]))
 L_bot = fit_line(side_points(corner["bl"], corner["br"]))
 L_left = fit_line(side_points(corner["tl"], corner["bl"]))
@@ -250,25 +235,6 @@ for name, s in (("prism", prism), ("tm", tm), ("tagline", tagline), ("icons", ic
 
 
 # ---- fills and the clean plate -----------------------------------------------------------------
-def pushpull(img, known):
-    """Fill the unknown pixels smoothly from the known ones (image pyramid, then a little diffusion)."""
-    c = img * known[..., None]; w = known.astype(np.float32)
-    levels = []
-    while min(c.shape[:2]) > 2:
-        levels.append((c, w))
-        size = ((c.shape[1] + 1) // 2, (c.shape[0] + 1) // 2)
-        c = cv2.resize(c, size, interpolation=cv2.INTER_AREA); w = cv2.resize(w, size, interpolation=cv2.INTER_AREA)
-    up = c / np.maximum(w[..., None], 1e-6)
-    for c, w in reversed(levels):
-        up = cv2.resize(up, (c.shape[1], c.shape[0]), interpolation=cv2.INTER_LINEAR)
-        k = np.clip(w * 4, 0, 1)[..., None]
-        up = np.where(w[..., None] > 1e-6, c / np.maximum(w[..., None], 1e-6), up) * k + up * (1 - k)
-    out = np.where(known[..., None], img, up)
-    for _ in range(40):
-        out = np.where(known[..., None], img, cv2.GaussianBlur(out, (0, 0), 1.5))
-    return out
-
-
 def bled(solid, x0, y0, x1, y1, grow=6):
     """Picture crop in which every pixel outside `solid` takes the colour of the nearest solid pixel,
     so that the clipping path alone makes the edge."""
