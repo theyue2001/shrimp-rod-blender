@@ -213,6 +213,35 @@ python design_sheet/make_sheet_pdf.py
 - 握把長 171.35 是 A3 圖的合計值（前箍前緣到尾蓋鈕）。比例 1.5:1、第 2、3 排放哪一款編織、頁高是我定的。
 - 第 2 頁（竿袋標）和第 3 頁（紙盒盒標）沒有做：需要型號、規格表數值（自重、節數、仕舞寸法、先徑、元徑）、標語與進口商文字，使用者還沒給。
 
+### 貼好圖案的模型檔與圖案 PDF（2026-12-24）
+
+使用者問 `naga_v2_custom.blend` 裡是不是渲染圖上那支（有 D 款圖案的），答案是沒有：圖案只在渲染時貼上。
+使用者：「好，貼進去另存一個，然後圖案給我 pdf 檔案」。
+
+- `naga_v2_custom_pD.blend`（22 MB）：`naga_v2_custom.blend` 加上 D 款印刷，打開就看得到圖案。
+  - 7 張圖片（尾節兩片、三個接頭、logo、品名）都打包在檔案裡，搬到別台電腦也能開。
+  - 打光、鏡頭與交付渲染圖相同。預設鏡頭是 rod（握把＋尾節斜角，即 `renders/naga_v2_custom_pD_rod.png`），解析度 9600 × 2560、1024 取樣、noise 0.003。
+  - 3D 視窗設成材質預覽，模型原本的 NAGA 標記已隱藏（印刷有自己的 logo 與品名）。
+  - 重新開檔、低解析度渲染 rod 視角，結果跟交付圖一致。
+- `save_print_blend.py`：在同一個 Blender 裡接在 `render_custom.py --layout` 後面執行，另存新檔。
+  原檔不會被存，腳本也拒絕覆寫原檔。新檔不要再跑 `render_custom.py`，否則鏡頭會再縮放一次、印刷會貼兩層。
+- `patterns/layout_d/NAGA180竿身圖案_D款.pdf`（A3 橫式、9.7 MB）與 `_preview.png`：D 款圖案的印刷稿，側視圖。
+  - 視圖：整支竿身 0.6:1；尾節 1:1（實際尺寸）與 2:1 分段；logo 與品名 4:1；三個接頭 2:1。另有色票、說明與標題欄。
+  - 圖案是依 `layout_d.json` 的位置重組而成，跟渲染時的貼法相同。高度跟著錐形竿徑走（尾節 Ø4.10 → Ø4.97）。
+  - 輪廓線、零件金環、尺寸是向量，圖案是點陣：尾節 1:1 為 60 px/mm、2:1 為 100 px/mm，logo 細部 160 px/mm。
+  - 竿徑與金環位置是 2026-12-24 用 Blender 從模型讀出來的，寫在腳本的 `BLANK_D`、`RINGS`。
+- `patterns/make_pattern_pdf.py`：產生上面的 PDF（numpy、Pillow、reportlab；有 PyMuPDF 才出預覽圖），不改任何其他檔案。
+
+```
+blender -b --factory-startup naga_v2_custom.blend --python render_custom.py --python save_print_blend.py -- --layout patterns/layout_d/layout_d.json --scale 4 --samples 1024 --noise 0.003
+python patterns/make_pattern_pdf.py
+```
+
+PDF 有兩點寫在說明裡：
+
+- 它是從正側面看到的樣子，不是包覆一圈的展開圖。
+- 編織由點陣圖放大而來，放大 4 倍以上邊緣會略軟，正式製版建議重繪成向量檔。
+
 ## 與第三版圖的差別
 
 - 肋斷面是「平頂＋斜面＋垂直壁」：肋頂平面寬 1.3，兩側斜面下降 1.6（凹側水平寬 0.7、凸側 0.3），

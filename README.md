@@ -101,7 +101,8 @@
 
 1. **直接看模型**：用 Blender 5.2 開啟下列任一檔案。
    - `shrimp_rod_master.blend`：花紋款，C 排列可見，A／B 已建好但隱藏。
-   - `NAGA/naga_shrimp_rod.blend`：NAGA 款。
+   - `NAGA/naga_shrimp_rod.blend`：NAGA 款（第三版外框，原始尺寸）。
+   - `NAGA/archive_v2_ribbon_ribs/drawing_A3/naga_v2_custom_pD.blend`：NAGA 客製尺寸版，竿身已貼 D 款圖案（logo、NAGA 180）。
 2. **在 Blender 內重建**：Text Editor 開啟產生器，執行 Run Script。腳本會刪除再重建所有 `SR_*`（花紋款）或 `NG_*`（NAGA 款）物件，場景裡其他物件不動。
 3. **用命令列重建**：在 repo 根目錄執行下列指令。Windows 上 Blender 通常不在 PATH，`blender` 要換成完整路徑，例如 `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"`。
 
