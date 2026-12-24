@@ -111,6 +111,7 @@ NAGA 蝦竿的包裝紙卡刀模在 [`NAGA/packaging/`](NAGA/packaging/)，整�
 | [`NAGA/drawing_A3/`](NAGA/drawing_A3/) | NAGA 握把 A3 工程圖的產生流程 |
 | [`NAGA/archive_v2_ribbon_ribs/drawing_A3/`](NAGA/archive_v2_ribbon_ribs/drawing_A3/) | NAGA 客製尺寸版（第二版外框）：模型（含貼好 D 款圖案的版本）、A3 工程圖、渲染腳本與渲染圖、竿身圖案（提案、D 款排版、印刷稿、設計稿 PDF） |
 | [`NAGA/packaging/`](NAGA/packaging/) | NAGA 蝦竿包裝紙卡刀模（高 50 cm、中間 6.5 cm）：改尺寸的第一版與第二版視覺、產生腳本與預覽 |
+| [`NAGA/behance/`](NAGA/behance/) | NAGA 180 的 Behance 專案素材：10 張渲染圖（4000×2250）、各鏡頭的打光與材質腳本、標籤排版、動畫腳本、交接筆記 |
 | [`PRISM/packaging/`](PRISM/packaging/) | PRISM 釣線的圓形包裝標、規格貼紙與吊卡：把點陣原稿（PNG、PDF 裡的圖）轉成 `.ai`／PDF 的腳本、成品與預覽 |
 | [`validation/`](validation/)、[`NAGA/validation/`](NAGA/validation/) | 幾何驗證報告 |
 
@@ -183,6 +184,7 @@ shrimp-rod-blender/
     │       ├── renders/           # 渲染圖（pD＝D 款圖案；web/ 是首頁用的縮小版）
     │       ├── patterns/          # 竿身圖案：提案、D 款排版、印刷稿 PDF
     │       └── design_sheet/      # 竿身設計稿 PDF
+    ├── behance/                   # Behance 專案：渲染腳本、10 張渲染圖、交接筆記
     ├── packaging/                 # 包裝紙卡刀模（兩版）與產生腳本
     └── reference/                 # 設計參考板
 ```
@@ -215,6 +217,7 @@ shrimp-rod-blender/
 | NAGA 180 竿身圖案展開圖 | [NAGA180竿身圖案_D款_展開圖1比1.pdf](NAGA/archive_v2_ribbon_ribs/drawing_A3/patterns/layout_d/NAGA180竿身圖案_D款_展開圖1比1.pdf) | A4，1:1，照實際大小列印；含裁切記號與比例尺 |
 | NAGA 180 竿身設計稿 | [NAGA180蝦竿_竿身設計稿.pdf](NAGA/archive_v2_ribbon_ribs/drawing_A3/design_sheet/NAGA180蝦竿_竿身設計稿.pdf) | 600 × 172 mm，握把與竿身分三排的正側面圖 |
 | NAGA 包裝刀模 | [NAGA/packaging/README.md](NAGA/packaging/README.md) | 兩版的尺寸決定與待確認項目、花紋圖解析度限制、重製步驟 |
+| NAGA 180 Behance 專案 | [NAGA/behance/HANDOFF.md](NAGA/behance/HANDOFF.md) | 現況、待辦、打光與材質經驗；重出圖的步驟在同資料夾的 [README](NAGA/behance/README.md) |
 | PRISM 圓標、規格貼紙與吊卡 | [PRISM/packaging/README.md](PRISM/packaging/README.md) | 向量與點陣的分界、暫定尺寸與待確認項目、已知限制、重製步驟 |
 | NAGA 產生器說明 | [NAGA/naga_rod_generator.py](NAGA/naga_rod_generator.py) 開頭註解 | `RUN_CONFIG` 參數、鱗片外框網格的做法 |
 
