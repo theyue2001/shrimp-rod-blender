@@ -1,0 +1,16 @@
+# Downloaded CC0 scans and models: tools/fetch_assets.py and tools/fetch_realism.py bring them back
+assets/polyhaven/
+assets/textures/
+assets/hdri/
+assets/imperfections/
+
+# Other people's Behance work, kept on the author's computer as a reference only: not ours to publish
+reference/
+
+# Rebuilt in a minute by tools/build_model.py (a saved model also embeds the build machine's folder paths)
+model/*.blend
+
+# Rejected first version, scratch output, animation frames (gif/ and frames/ are what gets kept)
+renders/v1_flat/
+preview/
+anim/

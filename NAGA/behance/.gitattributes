@@ -1,0 +1,2 @@
+# The bash scripts must keep LF on a Windows checkout: a CRLF breaks them in Git Bash
+*.sh text eol=lf
