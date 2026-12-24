@@ -175,6 +175,7 @@ blender -b --factory-startup naga_v2_custom.blend --python render_custom.py -- f
   | logo | 9600 × 3200 | 481 | joint3 | 6152 × 1200 | 50 |
 
   合計約 37 分鐘、163 MB。細節要在看圖軟體放大到 100% 才看得到。
+- `renders/web/`（2026-12-24）：hero、rod、logo 三張縮成 2400 px 寬的 JPEG（Pillow LANCZOS、品質 92），每張約 0.2 MB，只給 repo 首頁的 README 顯示用。交付用的仍是上面的原尺寸 PNG。
 - 檢查：平坦處扣掉低頻後的標準差 0.45 階（PNG 存檔的 dither 本身就是這個量，等於沒有殘留雜訊）；rod、hero 的地板 0.5 到 1.1 階，含地板本身的拉絲紋。
   兩片尾節圖的接縫（x 約 523.2 到 523.5 mm，編織結束到品名之間）放到 100% 看不到。PNG 中繼資料不含本機路徑。
 - 還留著的限制，都來自原圖只有 113 px：緞帶互相穿過的地方，原圖是漸暗到黑的陰影，換成金色後是漸淡的邊，放到 100% 看是軟的；
