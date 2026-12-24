@@ -1,0 +1,255 @@
+{
+ "source": "\u8766\u7dda\u5305\u88dd_\u539f\u7a3f.pdf",
+ "page": 1,
+ "px_box": [
+  -166.13300624558883,
+  -228.2082840080363,
+  1229.356429841347,
+  1737.5321335937683
+ ],
+ "mm_per_px": 0.21569485202845598,
+ "page_mm": [
+  301.0,
+  424.0
+ ],
+ "picture_mm": [
+  220.87,
+  331.31
+ ],
+ "image_ppi": 118,
+ "colour": "CMYK",
+ "rendering_intent": "Perceptual",
+ "black_cmyk": [
+  93,
+  88,
+  89,
+  80
+ ],
+ "nodes": 617,
+ "card_mm": [
+  213.61,
+  315.47
+ ],
+ "corner_radius_mm": {
+  "top": 13.5,
+  "bottom": 9.62
+ },
+ "border_mm": {
+  "left": 2.01,
+  "top": 2.06,
+  "right": 2.0,
+  "bottom": 2.21
+ },
+ "divider_mm": 1.88,
+ "hole_mm": {
+  "width": 76.15,
+  "height": 25.9,
+  "radius_base": 6.64,
+  "radius_apex": 7.36,
+  "off_centre": -0.4
+ },
+ "band_mm": {
+  "height": 17.29,
+  "length_top": 131.77
+ },
+ "gradient": [
+  {
+   "at": 0.029,
+   "cmyk": [
+    1,
+    29,
+    27,
+    0
+   ]
+  },
+  {
+   "at": 0.071,
+   "cmyk": [
+    0,
+    34,
+    19,
+    0
+   ]
+  },
+  {
+   "at": 0.092,
+   "cmyk": [
+    0,
+    41,
+    16,
+    0
+   ]
+  },
+  {
+   "at": 0.134,
+   "cmyk": [
+    1,
+    54,
+    1,
+    0
+   ]
+  },
+  {
+   "at": 0.197,
+   "cmyk": [
+    15,
+    53,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0.281,
+   "cmyk": [
+    22,
+    49,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0.344,
+   "cmyk": [
+    39,
+    56,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0.385,
+   "cmyk": [
+    48,
+    56,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0.448,
+   "cmyk": [
+    50,
+    48,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0.49,
+   "cmyk": [
+    49,
+    39,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0.532,
+   "cmyk": [
+    52,
+    31,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0.595,
+   "cmyk": [
+    55,
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0.616,
+   "cmyk": [
+    55,
+    0,
+    5,
+    0
+   ]
+  },
+  {
+   "at": 0.658,
+   "cmyk": [
+    53,
+    0,
+    14,
+    0
+   ]
+  },
+  {
+   "at": 0.826,
+   "cmyk": [
+    54,
+    0,
+    19,
+    0
+   ]
+  },
+  {
+   "at": 0.973,
+   "cmyk": [
+    47,
+    0,
+    37,
+    0
+   ]
+  }
+ ],
+ "top_text": {
+  "font": "bahnschrift.ttf",
+  "weight": 650,
+  "slant": 0.475,
+  "cap_px": 20.0,
+  "cap_mm": 4.31,
+  "stem_mm": 0.87,
+  "width_over_height": 1.098,
+  "lines": [
+   {
+    "text": "HIGH",
+    "letter_width_scale": [
+     0.999,
+     1.043
+    ],
+    "mismatch": 0.185
+   },
+   {
+    "text": "PERFORMANCE",
+    "letter_width_scale": [
+     0.952,
+     1.026
+    ],
+    "mismatch": 0.172
+   },
+   {
+    "text": "MONOFILAMENT",
+    "letter_width_scale": [
+     0.947,
+     1.043
+    ],
+    "mismatch": 0.279
+   }
+  ]
+ },
+ "band_text": {
+  "font": "bahnschrift.ttf",
+  "weight": 665,
+  "slant": 0.43,
+  "cap_px": 30.95,
+  "cap_mm": 6.67,
+  "stem_mm": 1.36,
+  "width_over_height": 1.069,
+  "lines": [
+   {
+    "text": "MONOFILAMENTLINE",
+    "letter_width_scale": [
+     0.913,
+     1.06
+    ],
+    "mismatch": 0.115
+   }
+  ]
+ }
+}
