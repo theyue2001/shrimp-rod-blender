@@ -20,7 +20,8 @@ def red_frames(doc):
     for pno, page in enumerate(doc):
         for g in page.get_drawings():
             c = g.get("color")
-            if g["type"] == "s" and c and c[0] > 0.8 and c[1] < 0.1 and g["rect"].height * MM > 100:
+            # plain CMYK red (0 100 100 0) comes back from MuPDF as about (0.93, 0.11, 0.14)
+            if g["type"] == "s" and c and c[0] > 0.8 and c[1] < 0.2 and c[2] < 0.25 and g["rect"].height * MM > 100:
                 yield pno, g["rect"], g["width"]
 
 
