@@ -1,0 +1,105 @@
+{
+ "source": "PRISM\u5713\u6a19_\u539f\u5716.png",
+ "px_box": [
+  0,
+  0,
+  1254,
+  1254
+ ],
+ "mm_per_px": 0.05022349213312801,
+ "page_mm": [
+  62.98,
+  62.98
+ ],
+ "ring_mm": 60.0,
+ "ring_centre_mm": [
+  31.131,
+  31.092
+ ],
+ "ring_out_of_round_mm": [
+  -0.264,
+  0.24
+ ],
+ "image_ppi": 506,
+ "captions": {
+  "font": "bahnschrift.ttf",
+  "weight": 515,
+  "cap_px": 19.88,
+  "width_over_height": 0.993,
+  "lines": [
+   {
+    "text": "HIGH",
+    "letter_width_scale": [
+     0.998,
+     1.02
+    ],
+    "mismatch": 0.422
+   },
+   {
+    "text": "STRENGTH",
+    "letter_width_scale": [
+     0.957,
+     1.014
+    ],
+    "mismatch": 0.365
+   },
+   {
+    "text": "ABRASION",
+    "letter_width_scale": [
+     0.948,
+     1.021
+    ],
+    "mismatch": 0.353
+   },
+   {
+    "text": "RESISTANT",
+    "letter_width_scale": [
+     0.956,
+     1.005
+    ],
+    "mismatch": 0.325
+   },
+   {
+    "text": "LOW",
+    "letter_width_scale": [
+     0.999,
+     1.032
+    ],
+    "mismatch": 0.386
+   },
+   {
+    "text": "MEMORY",
+    "letter_width_scale": [
+     1.049,
+     1.06
+    ],
+    "mismatch": 0.294
+   },
+   {
+    "text": "EXCELLENT",
+    "letter_width_scale": [
+     0.939,
+     1.021
+    ],
+    "mismatch": 0.411
+   },
+   {
+    "text": "KNOT",
+    "letter_width_scale": [
+     0.955,
+     1.007
+    ],
+    "mismatch": 0.55
+   },
+   {
+    "text": "STRENGTH",
+    "letter_width_scale": [
+     0.969,
+     1.031
+    ],
+    "mismatch": 0.419
+   }
+  ]
+ },
+ "nodes": 2926
+}
