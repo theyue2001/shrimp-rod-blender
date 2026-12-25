@@ -2,17 +2,26 @@
 
     python make_frames.py            all frames  -> frames/NN_name.jpg  (4000 x 2250)
     python make_frames.py 01 08      only these numbers
-    python make_frames.py --cover    also writes frames/cover_2134x1669.jpg (Behance cover size) from frame 01
+    python make_frames.py --cover    also writes frames/cover_2134x1669.jpg (Behance cover size) from render 01
 
-What is drawn (sizes measured on the KHIONE frames, 4000 px wide):
-  label    “ Text ” in a wide extra-bold face, cap height about 30 px, white, no leader line
-  marker   a thin white ring 28 px across on the part the label names
-  caption  small capitals at the bottom centre
-  title    the product name (the same art that is printed on the blank) at the top centre of the cover
-A light film grain goes over the whole picture, as on the reference, after a faint lens glow and vignette.  Texts and positions are in FRAMES below;
-positions are fractions of the picture (x from the left, y from the top) and mean the centre of the item.
-Every item is white with a soft dark halo, as on the reference; where the picture behind it is light (the sunlit
-floor) it is drawn in near-black instead, without the halo.
+What is drawn (sizes and places measured on the ten KHIONE frames, 4000 px wide):
+  label    “ Text ” in a wide extra-bold face, cap height about 30 px, no leader line.  It stands in the empty
+           black beside the product: on KHIONE at x 0.15 or 0.85, about half way up
+  marker   a thin ring on the part the label names, on the same horizontal line as the label, at the edge of the
+           part that faces the label.  29 px across where the frame shows whole parts (05, 06), 63 px on the
+           close-ups (07 to 09); the line is 4 px.  From the ring to the label there are 270 to 370 px of black
+  caption  small capitals at the bottom centre (05, 06, 10)
+  cover    the project name at the top centre, a label left and right of the product, the author's mark at the
+           bottom centre
+A light film grain goes over the whole picture, as on the reference, after a faint lens glow and vignette.  Texts
+and positions are in FRAMES below; positions are fractions of the picture (x from the left, y from the top) and
+mean the centre of the item.
+Every item is white with a soft dark halo.  KHIONE is white throughout; here an item turns near-black, without the
+halo, only where the picture behind it is so light that white would be the weaker of the two (see LIGHT_GROUND).
+
+The rods lie at a slant in 05, 06 and 08, so a label cannot stand left and right of them as on KHIONE.  It stands
+where a horizontal line from the named part runs into empty black: left of the corner where each scale frame
+begins (05, 06), right of the blank below the braid (08).
 """
 import os
 import sys
@@ -23,29 +32,36 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "assets", "fonts", "Archivo-VF.ttf")          # SIL OFL, see assets/fonts/OFL.txt
-NAME_ART = os.path.join(HERE, "..", "archive_v2_ribbon_ribs", "drawing_A3", "patterns", "layout_d", "name.png")
 W, H = 4000, 2250
 GRAIN = 2.4                    # standard deviation of the grain in 8-bit steps; 0 turns it off
 BLOOM = 0.16                   # glow around the brightest highlights (0 turns it off)
 VIGNETTE = 0.10                # darkening of the corners (0 turns it off)
 
-COVER_ZOOM = 1.18              # Behance cover: how much tighter than the full frame height
-COVER_CENTRE = (0.50, 0.47)    # its centre in the cover render (x from the left, y from the top)
-COVER_TITLE = (0.5, 0.115)     # the name on it
+TITLE = "LADON"                # the project name on the cover (the user asked on 2026-12-24 for a new, dragon name)
+TITLE_FACE = dict(weight=500, width=125, tracking=0.30)     # the same family as the labels, lighter and spaced out
+TITLE_SIZE = 92                # font size on the 4000 px frame; the cap height is 0.7 of it
 
+COVER_ZOOM = 1.04              # Behance cover: how much tighter than the full frame height
+COVER_CENTRE = (0.55, 0.50)    # its centre in the cover render (x from the left, y from the top)
+COVER_TITLE = (0.5, 0.105)     # the name on it
+COVER_TITLE_SIZE = 132
+
+RING, RING_CLOSE_UP, RING_LINE = 29, 63, 4        # outer diameters and line width in px on the 4000 px frame
+
+# markers: (x, y) for the small ring, (x, y, diameter) for another size
 FRAMES = {
-    "01": dict(src="01_cover", title=(0.5, 0.093), by=("YUE.", (0.5, 0.932)),
+    "01": dict(src="01_cover", title=(0.5, 0.093), by=("YUE.", (0.5, 0.945)),
                labels=[("2026", (0.15, 0.5)), ("SHRIMP ROD", (0.85, 0.5))]),
-    "02": dict(src="02_pattern", labels=[("Scale Pattern", (0.16, 0.30))]),
-    "03": dict(src="03_sunframe", labels=[("Scale Frame", (0.16, 0.16))]),
-    "04": dict(src="04_lean", labels=[("Scale Frame", (0.80, 0.30))]),
-    "05": dict(src="05_pair", labels=[("Emerald Frame", (0.19, 0.50)), ("Gold Frame", (0.81, 0.50))],
-               markers=[(0.428, 0.50), (0.572, 0.50)], caption="HANDLE"),
-    "06": dict(src="06_exploded", labels=[("Emerald Frame", (0.19, 0.50)), ("Gold Frame", (0.81, 0.50))],
-               markers=[(0.428, 0.50), (0.572, 0.50)], caption="HANDLE"),
-    "07": dict(src="07_band", labels=[("Gold Band", (0.70, 0.52))], markers=[(0.52, 0.52)]),
-    "08": dict(src="08_print", labels=[("Ribbon Print", (0.80, 0.26))], markers=[(0.62, 0.26)]),
-    "09": dict(src="09_butt", labels=[("Butt Cap", (0.80, 0.50))], markers=[(0.66, 0.50)]),
+    "02": dict(src="02_pattern", labels=[("Scale Pattern", (0.85, 0.80))]),
+    "03": dict(src="03_sunframe", labels=[("Scale Frame", (0.15, 0.15))]),
+    "04": dict(src="04_lean", labels=[("Scale Frame", (0.85, 0.45))]),
+    "05": dict(src="05_pair", labels=[("Emerald Frame", (0.2124, 0.3084)), ("Gold Frame", (0.2629, 0.6658))],
+               markers=[(0.3763, 0.3084), (0.4138, 0.6658)], caption="HANDLE"),
+    "06": dict(src="06_exploded", labels=[("Emerald Frame", (0.1599, 0.3529)), ("Gold Frame", (0.2036, 0.6289))],
+               markers=[(0.3363, 0.3529), (0.3670, 0.6289)], caption="HANDLE"),
+    "07": dict(src="07_band", labels=[("Gold Band", (0.53, 0.53))], markers=[(0.372, 0.53, RING_CLOSE_UP)]),
+    "08": dict(src="08_print", labels=[("Ribbon Print", (0.76, 0.52))], markers=[(0.555, 0.52, RING_CLOSE_UP)]),
+    "09": dict(src="09_butt", labels=[("Butt Cap", (0.79, 0.535))], markers=[(0.632, 0.535, RING_CLOSE_UP)]),
     "10": dict(src="10_final", caption="FINAL RENDER"),
 }
 
@@ -68,7 +84,10 @@ def soft_shadow(layer, radius=14, strength=0.55):
 
 
 WHITE, INK = (255, 255, 255, 255), (14, 14, 14, 255)
-LIGHT_GROUND = 0.36            # mean brightness (0..1) behind an item above which it is drawn in INK
+# Brightness (0..1, display values) behind an item above which it is drawn in INK.  0.46 is where white and INK
+# give the same contrast ratio; the sunlit floor of 01 and 03 is 0.37, so everything on it stays white.  The
+# darkest seventh of the ground decides: a ring half on a gold part and half on the black beside it stays white.
+LIGHT_GROUND = 0.46
 
 
 class Marks:
@@ -84,7 +103,7 @@ class Marks:
         h, w = self.grey.shape
         x0, y0, x1, y1 = (int(round(v)) for v in box)
         part = self.grey[max(0, y0):min(h, y1), max(0, x0):min(w, x1)]
-        light = part.size and float(part.mean()) > LIGHT_GROUND
+        light = part.size and float(np.percentile(part, 15)) > LIGHT_GROUND
         return (self.dark, INK) if light else (self.white, WHITE)
 
     def text(self, xy, text, f, tracking=0.0):
@@ -100,18 +119,17 @@ class Marks:
             d.text((x, xy[1]), ch, font=f, fill=ink, anchor="lm")
             x += w + gap
 
-    def ring(self, xy, r, width):
-        layer, ink = self.layer((xy[0] - 3 * r, xy[1] - 3 * r, xy[0] + 3 * r, xy[1] + 3 * r))
-        ImageDraw.Draw(layer).ellipse((xy[0] - r, xy[1] - r, xy[0] + r, xy[1] + r), outline=ink, width=width)
-
-    def art(self, xy, path, width):
-        art = Image.open(path).convert("RGBA")
-        art = art.resize((width, round(art.height * width / art.width)), Image.LANCZOS)
-        x0, y0 = round(xy[0] - art.width / 2), round(xy[1] - art.height / 2)
-        layer, ink = self.layer((x0, y0, x0 + art.width, y0 + art.height))
-        flat = Image.new("RGBA", art.size, ink[:3] + (0,))
-        flat.putalpha(art.split()[3])
-        layer.alpha_composite(flat, (x0, y0))
+    def ring(self, xy, dia, width):
+        """dia: outer diameter.  Drawn four times too large and reduced, for a smooth line.
+        The ground is judged on twice the ring's size, so that the black beside a part's edge counts."""
+        layer, ink = self.layer((xy[0] - dia, xy[1] - dia, xy[0] + dia, xy[1] + dia))
+        s, n = 4, int(dia) + 6
+        tile = Image.new("L", (n * s, n * s), 0)
+        c, r = n * s / 2.0, dia * s / 2.0
+        ImageDraw.Draw(tile).ellipse((c - r, c - r, c + r, c + r), outline=255, width=round(width * s))
+        paint = Image.new("RGBA", (n, n), ink)
+        paint.putalpha(tile.resize((n, n), Image.LANCZOS))
+        layer.alpha_composite(paint, (round(xy[0] - n / 2), round(xy[1] - n / 2)))
 
     def onto(self, img, radius=14, strength=0.55):
         out = img.convert("RGBA")
@@ -121,6 +139,10 @@ class Marks:
         return out.convert("RGB")
 
 
+def title(m, xy, size):
+    m.text(xy, TITLE, font(round(size), TITLE_FACE["weight"], TITLE_FACE["width"]), TITLE_FACE["tracking"])
+
+
 def overlay(spec, img):
     w, h = img.size
     k = w / 4000.0
@@ -128,8 +150,8 @@ def overlay(spec, img):
     f_label = font(round(44 * k))
     for text, (fx, fy) in spec.get("labels", []):
         m.text((fx * w, fy * h), "\u201c " + text + " \u201d", f_label, 0.01)
-    for fx, fy in spec.get("markers", []):
-        m.ring((fx * w, fy * h), 14 * k, max(2, round(3 * k)))
+    for fx, fy, *dia in spec.get("markers", []):
+        m.ring((fx * w, fy * h), (dia[0] if dia else RING) * k, RING_LINE * k)
     if spec.get("caption"):
         m.text((0.5 * w, 0.967 * h), spec["caption"], font(round(27 * k), 800, 125), 0.06)
     if spec.get("by"):
@@ -137,7 +159,7 @@ def overlay(spec, img):
         m.text((fx * w, fy * h), text, font(round(40 * k), 900, 125), 0.02)
     if spec.get("title"):
         fx, fy = spec["title"]
-        m.art((fx * w, fy * h), NAME_ART, round(430 * k))
+        title(m, (fx * w, fy * h), TITLE_SIZE * k)
     return m.onto(img)
 
 
@@ -179,10 +201,9 @@ def build(num):
     path = os.path.join(HERE, "frames", spec["src"] + ".jpg")
     out.save(path, quality=95, subsampling=0, optimize=True)
     print("frame", num, "->", os.path.relpath(path, HERE), "%.1f MB" % (os.path.getsize(path) / 1e6))
-    return out
 
 
-def cover(frame01):
+def cover():
     """Behance cover: 2134 x 1669 cut from the clean cover render, product centred, with the title."""
     cw, ch = 2134, 1669
     src = Image.open(os.path.join(HERE, "renders", "01_cover.png")).convert("RGB")
@@ -190,10 +211,13 @@ def cover(frame01):
     im = src.resize((round(src.width * scale), round(src.height * scale)), Image.LANCZOS)
     cx, cy = round(im.width * COVER_CENTRE[0]), round(im.height * COVER_CENTRE[1])
     box = (cx - cw // 2, cy - ch // 2, cx - cw // 2 + cw, cy - ch // 2 + ch)
+    if box[0] < 0 or box[1] < 0 or box[2] > im.width or box[3] > im.height:
+        raise SystemExit("cover: COVER_ZOOM and COVER_CENTRE put the cut outside the render")
     im = grain(lens(im.crop(box)), GRAIN, 99)
     m = Marks(im)
-    m.art((cw * COVER_TITLE[0], ch * COVER_TITLE[1]), NAME_ART, 620)
+    title(m, (cw * COVER_TITLE[0], ch * COVER_TITLE[1]), COVER_TITLE_SIZE)
     out = m.onto(im, 18, 0.6)
+    os.makedirs(os.path.join(HERE, "frames"), exist_ok=True)
     path = os.path.join(HERE, "frames", "cover_2134x1669.jpg")
     out.save(path, quality=95, subsampling=0, optimize=True)
     print("cover ->", os.path.relpath(path, HERE), out.size)
@@ -201,17 +225,13 @@ def cover(frame01):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    nums = args or sorted(FRAMES)
-    first = None
-    for n in nums:
+    for n in args or sorted(FRAMES):
         if os.path.exists(os.path.join(HERE, "renders", FRAMES[n]["src"] + ".png")):
-            img = build(n)
-            if n == "01":
-                first = img
+            build(n)
         else:
             print("frame", n, "skipped: no render yet")
     if "--cover" in sys.argv:
-        cover(first)
+        cover()
 
 
 if __name__ == "__main__":
