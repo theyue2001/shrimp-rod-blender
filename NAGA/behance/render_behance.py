@@ -661,7 +661,7 @@ def setup_render():
     cy.device = "CPU"
     try:
         prefs = bpy.context.preferences.addons["cycles"].preferences
-        for kind in ("OPTIX", "CUDA"):
+        for kind in ("OPTIX", "CUDA", "METAL"):          # METAL: Apple silicon
             try:
                 prefs.compute_device_type = kind
             except TypeError:

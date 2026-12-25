@@ -3,8 +3,10 @@
 #   bash render_all.sh            all ten
 #   bash render_all.sh 03 08      only these numbers
 # One to four minutes per picture on the RTX 5070 Ti.
+# Frame 08 as delivered has no logo and no name on the blank: it comes from the model built with --without
+# (tools/build_model.py), so render it with  MODEL=model/naga180_v3_plain.blend bash render_all.sh 08
 B="${BLENDER:-C:/Program Files/Blender Foundation/Blender 5.2/blender.exe}"     # another install: BLENDER=/path/to/blender
-MODEL="model/naga180_v3_print.blend"     # built by tools/build_model.py (README, step 3)
+MODEL="${MODEL:-model/naga180_v3_print.blend}"     # built by tools/build_model.py (README, step 2)
 SHOTS="01:cover 02:pattern 03:sunframe 04:lean 05:pair 06:exploded 07:band 08:print 09:butt 10:final"
 mkdir -p renders
 for item in $SHOTS; do

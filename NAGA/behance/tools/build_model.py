@@ -5,8 +5,12 @@
         --layout ../archive_v2_ribbon_ribs/drawing_A3/patterns/layout_d/layout_d.json \
         --save model/naga180_v3_print.blend
 
+    --without logo_gold.png,name.png      leaves these pictures of the print off the blank (the braid, the lines
+                                          and the band stay); save that model as model/naga180_v3_plain.blend
+
 Decided by the user on 2026-12-24 for the presentation: the handle of ../renders/naga_hero.png (frame v3, the
-original proportions, handle 129.55 mm) and the blank print with NAGA 180 and the TITAN logo.
+original proportions, handle 129.55 mm) and the blank print with NAGA 180 and the TITAN logo.  Later that day
+the user asked for the logo and the name to be taken off the blank in frame 08, which is what --without is for.
 
 The print was drawn for the blank of the custom-size model, dia 5 at the butt; this rod's blank is dia 7.8.
 What this script does with that:
@@ -26,7 +30,7 @@ import bpy
 import numpy as np
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-opt = {a[2:]: args[i + 1] for i, a in enumerate(args) if a in ("--print", "--layout", "--save")}
+opt = {a[2:]: args[i + 1] for i, a in enumerate(args) if a in ("--print", "--layout", "--save", "--without")}
 for key in ("print", "layout", "save"):
     if key not in opt:
         raise SystemExit("build_model.py: --%s is needed" % key)
@@ -86,6 +90,18 @@ for layer in lay["layers"]:
     mp.inputs["Location"].default_value = (-layer["x0"] / du, -(0.5 + 0.5 * v0) / dv, 0.0)
     log("%-14s x %.2f .. %.2f, height %.2f mm on dia %.2f (v %.3f .. %.3f, was %.3f .. %.3f)"
         % (layer["image"], layer["x0"], layer["x1"], (v1 - v0) * new_radius(xc), 2 * new_radius(xc), v0, v1, layer["v0"], layer["v1"]))
+
+for name in filter(None, opt.get("without", "").split(",")):      # the picture stays in the file, its mix factor goes to 0
+    node = next((n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE" and n.image and n.image.name.startswith(name)), None)
+    if node is None:
+        raise SystemExit("build_model.py: --without %s: the print has no such picture" % name)
+    mix = node.outputs["Color"].links[0].to_node
+    for sock in mix.inputs:
+        if sock.name == "Factor" and sock.is_linked:
+            for link in list(sock.links):
+                mat.node_tree.links.remove(link)
+            sock.default_value = 0.0
+    log("left off the blank:", name)
 
 for ob in blanks:
     me = ob.data
